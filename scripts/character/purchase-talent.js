@@ -54,6 +54,14 @@ function validateSpecialization(
   definition,
   specialization
 ) {
+  if (definition.customSpecialization) {
+    const spec = specialization.replace(/\s+/g, " ").trim();
+    if (!spec || spec === "*") {
+      throw new Error(`DoomBC | Для Таланта "${definition.name}" необходимо указать конкретную специализацию.`);
+    }
+    return definition.specializations?.find(option => option.toLowerCase() === spec.toLowerCase()) ?? spec;
+  }
+
   const allowed =
     Array.from(
       definition.specializations ?? []
@@ -151,12 +159,19 @@ function hasTalent(
 }
 
 // Use this talent-aware preview for special prices; generic Tier tables are unchanged.
-export function getTalentPurchaseDetails(actor, talentKey) {
+export function getTalentPurchaseDetails(actor, talentKey, options = {}) {
   validateActor(actor);
   const definition = getTalentDefinition(talentKey);
   if (!definition) throw new Error(`DoomBC | Неизвестный Талант: ${talentKey}`);
+  if (!options || typeof options !== "object" || Array.isArray(options) ||
+      Object.keys(options).some(key => key !== "hatredScope") ||
+      (options.hatredScope !== undefined &&
+        (definition.key !== "hatred" || !["broad", "narrow"].includes(options.hatredScope)))) {
+    throw new Error("DoomBC | hatredScope: broad или narrow допустим только для Hatred.");
+  }
+  const tier = definition.key === "hatred" && options.hatredScope === "narrow" ? 1 : definition.tier;
   if (definition.key === "soundConstitution") return getSoundConstitutionDetails(actor);
-  const details = getAdvancementCostDetails(actor, "talent", definition.tier, definition.patronage);
+  const details = getAdvancementCostDetails(actor, "talent", tier, definition.patronage);
   if (definition.key === "tolerance") return { ...details, ...getToleranceLimitDetails(actor) };
   return details;
 }
@@ -165,14 +180,14 @@ export function getTalentPurchaseDetails(actor, talentKey) {
 // or overwriting XP/history. This is not a lock across different Foundry clients.
 const pendingPurchases = new WeakSet();
 
-export async function purchaseTalent(actor, talentKey, specialization = "") {
+export async function purchaseTalent(actor, talentKey, specialization = "", options = {}) {
   validateActor(actor);
   if (pendingPurchases.has(actor)) {
     throw new Error("DoomBC | Дождитесь завершения предыдущей покупки Таланта.");
   }
   pendingPurchases.add(actor);
   try {
-    return await performTalentPurchase(actor, talentKey, specialization);
+    return await performTalentPurchase(actor, talentKey, specialization, options);
   } finally {
     pendingPurchases.delete(actor);
   }
@@ -181,7 +196,8 @@ export async function purchaseTalent(actor, talentKey, specialization = "") {
 async function performTalentPurchase(
   actor,
   talentKey,
-  specialization = ""
+  specialization = "",
+  options = {}
 ) {
   validateActor(actor);
 
@@ -230,7 +246,11 @@ async function performTalentPurchase(
       key
     );
 
-  const details = getTalentPurchaseDetails(actor, key);
+  const details = getTalentPurchaseDetails(actor, key, options);
+  const tier = details.level;
+  if (key === "hatred" && tier === 1 && definition.specializations.includes(spec)) {
+    throw new Error("DoomBC | Для Hatred первого уровня выберите более узкую специализацию.");
+  }
   if (["soundConstitution", "tolerance"].includes(key) && details.remaining === 0) {
     throw new Error(`DoomBC | Достигнут лимит ${definition.name}: ${details.purchased}/${details.limit}.`);
   }
@@ -266,7 +286,7 @@ async function performTalentPurchase(
   purchases.push({
     type: "talent",
     key: purchaseKey,
-    level: definition.tier,
+    level: tier,
     advancementPatronage:
       definition.patronage,
     relation:
@@ -295,8 +315,7 @@ async function performTalentPurchase(
             key:
               definition.key,
 
-            tier:
-              definition.tier,
+            tier,
 
             patronage:
               definition.patronage,
@@ -332,7 +351,7 @@ async function performTalentPurchase(
   });
 
   logger.info(
-    `Talent purchased: ${displayName}, ${definition.tier === 0 ? "Особое" : `Tier ${definition.tier}`}, ${details.relation}, ${cost} XP -> ${actor.name}`
+    `Talent purchased: ${displayName}, ${tier === 0 ? "Особое" : `Tier ${tier}`}, ${details.relation}, ${cost} XP -> ${actor.name}`
   );
 
   return {
@@ -340,8 +359,7 @@ async function performTalentPurchase(
     talent,
     key,
     specialization: spec,
-    tier:
-      definition.tier,
+    tier,
     patronage:
       definition.patronage,
     relation:

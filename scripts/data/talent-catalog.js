@@ -1,4 +1,343 @@
 export const TALENTS = {
+  // Берсерк — Core, стр. 77–78. Hatred: Tier 2 или Tier 1 для узкой специализации.
+  berserkCharge: {
+    "key": "berserkCharge",
+    "name": "Berserk Charge",
+    "tier": 1,
+    "patronage": "khorne",
+    "prerequisites": "",
+    "requirements": [],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Даёт ещё +10 на рукопашные приёмы при Натиске."
+  },
+  coldFury: {
+    "key": "coldFury",
+    "name": "Cold Fury",
+    "tier": 1,
+    "patronage": "undivided",
+    "prerequisites": "W 50, Frenzy",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "willpower",
+        "value": 50,
+        "specialization": ""
+      },
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "В Ярости позволяет говорить и убирает штраф к F; переброс неудачных попыток выхода и сопротивления нападению на союзника. Псайкер может манифестировать и поддерживать силы, но психотесты через W получают –10."
+  },
+  fireInBlood: {
+    "key": "fireInBlood",
+    "name": "Fire in Blood",
+    "tier": 1,
+    "patronage": "khorne",
+    "prerequisites": "Frenzy",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Позволяет войти в Ярость за полудействие."
+  },
+  focusedWrath: {
+    "key": "focusedWrath",
+    "name": "Focused Wrath",
+    "tier": 1,
+    "patronage": "khorne",
+    "prerequisites": "Hatred",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "hatred",
+        "value": 0,
+        "specialization": "*"
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "При трате ОБ на рукопашную атаку по Ненавистной цели: Усиление даёт +20 вместо +10; Переброс также даёт Преимущество; Успех даёт ещё +1 Успех; Атака Ненависти даёт Inf.b Успехов вместо 1 (минимум 1)."
+  },
+  frenzy: {
+    "key": "frenzy",
+    "name": "Frenzy",
+    "tier": 1,
+    "patronage": "khorne",
+    "prerequisites": "",
+    "requirements": [],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Вход в Ярость за полное действие: +10 WS, S, W; –20 к тестам BS, I, F; игнорирует штраф –10 от Усталости, Оглушение и автоматически проходит Мораль. Обязан двигаться к ближайшему видимому врагу и атаковать врукопашную, кроме очевидно суицидальных действий; не может Избегать, говорить связно и проходит социальные тесты только на Запугивание. Псайкер не манифестирует силы и каждый Ход тестирует W+0 для сохранения поддерживаемых сил. Выход: W+0 не чаще раза в Ход либо потеря сознания. После боя +10 за каждый Ход; провал заставляет атаковать сначала сдавшихся/беспомощных/обезоруженных врагов, затем союзников. Атаки союзников/пленников снимают бонус выхода, их Избегания — нет. Повторный вход до конца боя возможен только через наркотики или психосилы."
+  },
+  battleRage: {
+    "key": "battleRage",
+    "name": "Battle Rage",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "Frenzy",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Позволяет Парировать в Ярости. С разрешения ГМа даёт +30 на выход из Ярости, если она ведёт к почти верной гибели."
+  },
+  furiousAssault: {
+    "key": "furiousAssault",
+    "name": "Furious Assault",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "WS 35",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "weaponSkill",
+        "value": 35,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "После успешной атаки с базой Полная Атака, даже отменённой Избеганием, можно потратить Реакцию на ещё одну атаку с той же базой и приёмом за свободное действие."
+  },
+  hatred: {
+    "key": "hatred",
+    "name": "Hatred",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "",
+    "requirements": [],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Выберите конкретную расу или организацию: +10 на рукопашные атаки по Ненавистным целям; переброс тестов Подавления, Страха, Шока, Паники и встречных социальных тестов против них. Отступление или милосердие требуют W+0. Обычная специализация — Tier 2; узкая (например, демоны одного Бога или отдельный орден Астартес) — Tier 1. Область специализации определяется за игровым столом.",
+    "customSpecialization": true,
+    "specializations": [
+      "Arbites",
+      "Astartes (Loyalist)",
+      "Astartes (Chaos)",
+      "Daemons",
+      "Heretics",
+      "Imperial Guard",
+      "Imperial Navy",
+      "Inquisition",
+      "Mechanicus (Loyalist)",
+      "Mechanicus (Chaos)",
+      "Mutants",
+      "Pirates",
+      "Psykers",
+      "Sisters of Battle",
+      "Ecclesiarchy"
+    ]
+  },
+  mentalRage: {
+    "key": "mentalRage",
+    "name": "Mental Rage",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "Frenzy",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "В Ярости игнорирует воздействие псайкера или демона на свой разум; воздействующий получает Ступор на 1 Раунд."
+  },
+  oneWillGoDown: {
+    "key": "oneWillGoDown",
+    "name": "One Will Go Down",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "Hatred",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "hatred",
+        "value": 0,
+        "specialization": "*"
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Полная Атака по Ненавистной цели может удвоить Dmg до Поглощения. Убийство или выведение цели из строя даёт 1 Усталости; иначе, включая промах, получает T.b+W.b Усталости и немедленно теряет сознание. В любом случае получает 1d5 непоглощаемого R Dmg в атакующую руку."
+  },
+  recklessCharge: {
+    "key": "recklessCharge",
+    "name": "Reckless Charge",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "",
+    "requirements": [],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Позволяет совместить Натиск с Полной Атакой: применяются бонусы и штрафы Полной Атаки вместо бонусов Натиска. Для приёмов и Талантов действие считается обоими."
+  },
+  reprise: {
+    "key": "reprise",
+    "name": "Reprise",
+    "tier": 2,
+    "patronage": "slaanesh",
+    "prerequisites": "A 50, Furious Assault",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "agility",
+        "value": 50,
+        "specialization": ""
+      },
+      {
+        "type": "talent",
+        "key": "furiousAssault",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "После успешной дополнительной атаки Furious Assault, даже отменённой Избеганием, позволяет тратить оставшиеся Реакции на Парирование."
+  },
+  ridingTheBeast: {
+    "key": "ridingTheBeast",
+    "name": "Riding the Beast",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "W 40, Frenzy",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "willpower",
+        "value": 40,
+        "specialization": ""
+      },
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "В Ярости тест W+0 позволяет атаковать выбранную цель вместо ближайшего видимого врага."
+  },
+  killingStrike: {
+    "key": "killingStrike",
+    "name": "Killing Strike",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "WS 50",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "weaponSkill",
+        "value": 50,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Раз в Ход при Полной Атаке можно потратить ОБ: все тесты Избегания от этой атаки автоматически проваливаются."
+  },
+  vengeance: {
+    "key": "vengeance",
+    "name": "Vengeance",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "Inf 40, Hatred",
+    "requirements": [
+      {
+        "type": "resource",
+        "key": "infamy",
+        "value": 40,
+        "specialization": ""
+      },
+      {
+        "type": "talent",
+        "key": "hatred",
+        "value": 0,
+        "specialization": "*"
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "Убийство лидера или чемпиона Ненавистных врагов в рукопашной восстанавливает 1 ОБ; если это лорд сравнимого или большего могущества — 1d5 ОБ."
+  },
+  woundedBeast: {
+    "key": "woundedBeast",
+    "name": "Wounded Beast",
+    "tier": 2,
+    "patronage": "khorne",
+    "prerequisites": "Frenzy",
+    "requirements": [
+      {
+        "type": "talent",
+        "key": "frenzy",
+        "value": 0,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "При лёгком ранении увеличивает бонусы Ярости к WS и S до +15, при тяжёлом или критическом — до +20."
+  },
+  hammerBlow: {
+    "key": "hammerBlow",
+    "name": "Hammer Blow",
+    "tier": 3,
+    "patronage": "khorne",
+    "prerequisites": "S 40",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "strength",
+        "value": 40,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "При Полной Атаке рукопашное оружие получает +½WS.b (округление вверх) Pen и Concussive (2)."
+  },
+  overpower: {
+    "key": "overpower",
+    "name": "Overpower",
+    "tier": 3,
+    "patronage": "khorne",
+    "prerequisites": "S 50",
+    "requirements": [
+      {
+        "type": "characteristic",
+        "key": "strength",
+        "value": 50,
+        "specialization": ""
+      }
+    ],
+    "specialization": "",
+    "repeatable": false,
+    "description": "После успешного Парирования врагом его Полной Атаки встречный тест S+0 vs S+0 позволяет проигнорировать Парирование и нанести попадание."
+  },
   // Пугилист — Core, стр. 75–76.
   headcracker: {
     "key": "headcracker",

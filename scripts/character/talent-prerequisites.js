@@ -110,7 +110,7 @@ function findTalent(
         .trim()
         .toLowerCase();
 
-    return current === wanted;
+    return wanted === "*" ? current.length > 0 && current !== "*" : current === wanted;
   }) ?? null;
 }
 
@@ -244,7 +244,7 @@ function checkTalentRequirement(
     requirement.key;
 
   const label =
-    specialization
+    specialization && specialization !== "*"
       ? `${baseName} (${specialization})`
       : baseName;
 
