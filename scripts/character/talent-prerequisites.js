@@ -152,6 +152,7 @@ function checkCharacteristicRequirement(
 // Only explicit character values are allowed; Infamy points are not Infamy.
 function checkResourceRequirement(actor, requirement) {
   const resources = {
+    ageYears: { label: "Возраст (лет)", value: Number.isInteger(actor.system.ageYears) ? actor.system.ageYears : null },
     infamy: { label: "Inf", value: actor.system.infamy?.value },
     corruption: { label: "Cor", value: actor.system.corruption }
   };
@@ -238,6 +239,9 @@ function checkTalentRequirement(
   if (!talent && specialization && ["weaponTraining", "meleeTraining"].includes(requirement.key)) {
     talent = findTalent(actor, "legionWeaponTraining");
   }
+  if (!talent && specialization && requirement.key === "meleeTraining") {
+    talent = findTalent(actor, "armsMaster");
+  }
 
   const definition =
     getTalentDefinition(
@@ -311,6 +315,12 @@ function checkRequirement(
   switch (requirement.type) {
     case "race": {
       const races = actor.items.filter(item => item.type === "race");
+      if (requirement.key === "human") {
+        const race = races.length === 1 ? races[0] : null;
+        const human = race && getSpaceMarineFlag(race) !== true &&
+          (race.system.isHuman ?? ["human", "человек"].includes(String(race.name ?? "").trim().toLowerCase()));
+        return { type: "race", key: "human", label: "Человек", required: true, current: human, met: human === true };
+      }
       const current = races.length === 1 ? getSpaceMarineFlag(races[0]) : null;
       return { type: "race", key: requirement.key, label: "Космодесантник",
         required: true, current, met: requirement.key === "spaceMarine" && current === true };

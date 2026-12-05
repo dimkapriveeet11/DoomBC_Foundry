@@ -19,6 +19,9 @@ export class DoomBCRaceData
 
   static defineSchema() {
     return {
+      // Optional identity for custom or renamed Human race Items.
+      isHuman: new BooleanField({ required: true, nullable: true, initial: null }),
+
       // null preserves legacy races; unknown names require an explicit choice.
       isSpaceMarine: new BooleanField({
         required: true,

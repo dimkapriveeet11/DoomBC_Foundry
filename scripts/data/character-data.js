@@ -136,6 +136,10 @@ export class DoomBCCharacterData
 
   static defineSchema() {
     return {
+      ageYears: new NumberField({
+        required: true, nullable: true, integer: true, min: 0, initial: null
+      }),
+
       characteristics: new SchemaField({
         weaponSkill: characteristicField(),
         ballisticSkill: characteristicField(),

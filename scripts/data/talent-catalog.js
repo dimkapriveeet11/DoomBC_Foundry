@@ -2,6 +2,92 @@
 const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
 
 export const TALENTS = {
+  // Арсенал (Core, стр. 86) и социальная зависимость Peer (стр. 91).
+  ancientWarrior: {
+    key: "ancientWarrior", name: "Ancient Warrior", tier: 1, patronage: "undivided",
+    prerequisites: "W 35, F 35, Возраст 501+",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 35, specialization: "" },
+      { type: "characteristic", key: "fellowship", value: 35, specialization: "" },
+      { type: "resource", key: "ageYears", value: 501, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Снижает Редкость снаряжения Легиона на 1. Даёт +10 к социальным взаимодействиям с другими обладателями Таланта и Космодесантниками Хаоса, а также +10 к Лояльности Миньонов-Космодесантников."
+  },
+  cursedHeirloom: {
+    key: "cursedHeirloom", name: "Cursed Heirloom", tier: 1, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    specialization: "", repeatable: false,
+    description: "Даёт одно неразрушимое оружие с Редкостью до 4, которое возвращается к владельцу даже после утраты. Проклятие определяется броском d5. 1 — после первого за сессию убийства этим оружием следующая атака приходится по трупу. 2 — переброс первого успешного теста F за сессию. 3 — Критический Промах оружия превращает первую атаку каждого персонажа в радиусе 10 м до начала следующего Хода владельца в Критический Промах. 4 — при трате ОБ результат 1 на d10 расходует очко без эффекта. 5 — переброс первого успешного теста T за сессию."
+  },
+  excessiveWealth: {
+    key: "excessiveWealth", name: "Excessive Wealth", tier: 1, patronage: "undivided",
+    prerequisites: "Inf 40",
+    requirements: [
+      { type: "resource", key: "infamy", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Показ богатства при переговорах даёт +10 к тестам Inf на получение снаряжения и к Commerce. ГМ может увеличить бонус за впечатляющую демонстрацию или учесть общеизвестное состояние без неё."
+  },
+  meleeTraining: {
+    key: "meleeTraining", name: "Melee Training", tier: 1, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    specializations: ["Glaive", "Flail", "Whip", "Spear", "Sword", "Hammer", "Knife", "Staff", "Axe", "Bayonet"],
+    specialization: "", repeatable: false,
+    description: "Открывает приёмы, стойки и хваты для выбранного типа оружия. Без тренировки доступны Обычная Атака, Стандартная Стойка и Базовый Хват. Булавы, когти, крюки, кулаки и щиты тренировки не требуют."
+  },
+  armourTraining: {
+    key: "armourTraining", name: "Armour Training", tier: 2, patronage: "undivided",
+    prerequisites: "A 40",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" }
+    ],
+    specializations: ["Primitive", "Flak", "Carapace", "Power"],
+    specialization: "", repeatable: false,
+    description: "Для выбранной брони Max.A увеличивается на 10, а её штраф к A уменьшается на 5, если он есть. Для экзотической брони выберите конкретный вид в формате Exotic (название)."
+  },
+  armsMaster: {
+    key: "armsMaster", name: "Arms Master", tier: 3, patronage: "undivided",
+    prerequisites: "WS 40, BS 40",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" },
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Снижает штраф за незнакомое неэкзотическое оружие до –10. Даёт владение всеми специализациями Melee Training."
+  },
+  giantsArms: {
+    key: "giantsArms", name: "Giant’s Arms", tier: 3, patronage: "undivided",
+    prerequisites: "Armour Training (Power), Человек",
+    requirements: [
+      { type: "talent", key: "armourTraining", value: 0, specialization: "Power" },
+      { type: "race", key: "human", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В силовой броне персонаж может пользоваться оружием и снаряжением Легиона без обычных штрафов за их использование."
+  },
+  lordOfWar: {
+    key: "lordOfWar", name: "Lord of War", tier: 3, patronage: "undivided",
+    prerequisites: "Inf 60, Peer (Dark Mechanicum)",
+    requirements: [
+      { type: "resource", key: "infamy", value: 60, specialization: "" },
+      { type: "talent", key: "peer", value: 0, specialization: "Dark Mechanicum" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Снижает Редкость экзотического снаряжения и кибернетики на 1. При закупке от 1001 единицы с Редкостью 0 или ниже даёт +20 к тестам Inf на получение снаряжения и к Commerce."
+  },
+  peer: {
+    key: "peer", name: "Peer", tier: 1, patronage: "undivided",
+    prerequisites: "F 30",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" }
+    ],
+    customSpecialization: true, specializations: ["Dark Mechanicum"],
+    specialization: "", repeatable: false,
+    description: "Даёт +10 к социальным взаимодействиям с выбранной организацией."
+  },
   // Два Оружия — Core, стр. 85. Ambidextrous и Two Weapon Wielder уже есть в каталоге.
   maineGauche: {
     key: "maineGauche", name: "Maine-Gauche", tier: 1, patronage: "undivided",

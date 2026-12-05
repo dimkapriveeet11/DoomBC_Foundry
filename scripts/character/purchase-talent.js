@@ -54,7 +54,7 @@ function validateSpecialization(
   definition,
   specialization
 ) {
-  if (definition.key === "litanyOfCleaning") {
+  if (["litanyOfCleaning", "armourTraining"].includes(definition.key)) {
     const exotic = /^exotic\s*\(([^()]*)\)$/i.exec(specialization);
     if (exotic) {
       const group = exotic[1].trim().replace(/\s+/g, " ");
