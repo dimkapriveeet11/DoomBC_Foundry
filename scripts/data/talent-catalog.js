@@ -2,6 +2,140 @@
 const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
 
 export const TALENTS = {
+  // Два Оружия — Core, стр. 85. Ambidextrous и Two Weapon Wielder уже есть в каталоге.
+  maineGauche: {
+    key: "maineGauche", name: "Maine-Gauche", tier: 1, patronage: "undivided",
+    prerequisites: "WS 35, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 35, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При парном вооружении можно перебрасывать тесты Парирования ножом, если в предыдущий Ход персонаж не атаковал этим ножом."
+  },
+  allGunsBlazing: {
+    key: "allGunsBlazing", name: "All Guns Blazing", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 35, Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 35, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Если обе атаки очередями направлены в одну цель, она проходит тест Подавления +0. Если обе очереди Длинные, модификатор теста равен –20."
+  },
+  brawler: {
+    key: "brawler", name: "Brawler", tier: 2, patronage: "undivided",
+    prerequisites: "Unarmed Warrior, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "talent", key: "unarmedWarrior", value: 0, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парное оружие при атаках кулаками."
+  },
+  crossblock: {
+    key: "crossblock", name: "Crossblock", tier: 2, patronage: "nurgle",
+    prerequisites: "WS 40, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При двух рукопашных оружиях с Балансом не ниже 0 позволяет Парировать атаки существ на один Размер крупнее обычного и складывать бонусы Парирования от свойств, Качества и модификаций обоих оружий. При Парировании обоими оружиями недоступны Counter Attack и Riposte."
+  },
+  fanOfKnives: {
+    key: "fanOfKnives", name: "Fan of Knives", tier: 2, patronage: "slaanesh",
+    prerequisites: "BS 40, Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парное метательное оружие."
+  },
+  gunGuard: {
+    key: "gunGuard", name: "Gun Guard", tier: 2, patronage: "undivided",
+    prerequisites: "A 40, Two Weapon Wielder (Melee), Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При сочетании винтовки с рукопашным оружием с Балансом не ниже –1 цель не получает обычные +30 к Избеганию выстрелов из этой винтовки в рукопашной."
+  },
+  independentTargeting: {
+    key: "independentTargeting", name: "Independent Targeting", tier: 2, patronage: "undivided",
+    prerequisites: "BS 40, Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При стрельбе с двух оружий можно выбирать цели, удалённые друг от друга более чем на 10 м."
+  },
+  pounder: {
+    key: "pounder", name: "Pounder", tier: 2, patronage: "khorne",
+    prerequisites: "S 40, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "strength", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Действует для пары топоров, булав или молотов в любой комбинации. Успешно Парировав попадания одного оружия, противник теряет неиспользованные Успехи. Для второго оружия нужен отдельный тест Парирования и оставшаяся Реакция."
+  },
+  sideblade: {
+    key: "sideblade", name: "Sideblade", tier: 2, patronage: "undivided",
+    prerequisites: "WS 35, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 35, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парное оружие, если одно из оружий — нож."
+  },
+  bladeDancer: {
+    key: "bladeDancer", name: "Blade Dancer", tier: 3, patronage: "undivided",
+    prerequisites: "WS 40, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парные мечи."
+  },
+  gunslinger: {
+    key: "gunslinger", name: "Gunslinger", tier: 3, patronage: "undivided",
+    prerequisites: "BS 40, Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парные пистолеты."
+  },
+  savage: {
+    key: "savage", name: "Savage", tier: 3, patronage: "undivided",
+    prerequisites: "WS 40, Two Weapon Wielder (Melee)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При парных когтях можно перебросить одну неудачную атаку когтями за Ход. Успешная атака когтями получает ещё 2 Успеха."
+  },
+  sidearm: {
+    key: "sidearm", name: "Sidearm", tier: 3, patronage: "undivided",
+    prerequisites: "WS 40, BS 40, Two Weapon Wielder (Melee), Two Weapon Wielder (Ranged)",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" },
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Melee" },
+      { type: "talent", key: "twoWeaponWielder", value: 0, specialization: "Ranged" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Уменьшает на 10 штраф за парное оружие, когда одно из оружий — пистолет, а другое — рукопашное."
+  },
   // Оружейник (Core, стр. 83–84) и Exotic Weapon Training (стр. 86).
   fanning: {
     key: "fanning", name: "Fanning", tier: 1, patronage: "undivided",
