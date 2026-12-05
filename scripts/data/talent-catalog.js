@@ -2,6 +2,206 @@
 const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
 
 export const TALENTS = {
+  // Оружейник (Core, стр. 83–84) и Exotic Weapon Training (стр. 86).
+  fanning: {
+    key: "fanning", name: "Fanning", tier: 1, patronage: "undivided",
+    prerequisites: "BS 40, A 40",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "characteristic", key: "agility", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При свободной второй руке револьвер получает режим Длинной очереди с модификатором +0 и выбранным RoF от 2 до BS.b. Прицеливание не даёт бонуса этой атаке."
+  },
+  galvanicResonance: {
+    key: "galvanicResonance", name: "Galvanic Resonance", tier: 1, patronage: "tzeentch",
+    prerequisites: "P 45, Exotic Weapon Training (Galvanic)",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 45, specialization: "" },
+      { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Galvanic" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Попадание из гальванического оружия после Прицеливания открывает эффективные T.b и AP цели против E(El) Dmg в поражённой зоне. Если попадание пришлось в щит, его AP определяется отдельно."
+  },
+  irradiate: {
+    key: "irradiate", name: "Irradiate", tier: 1, patronage: "nurgle",
+    prerequisites: "BS 40, Exotic Weapon Training (Rad)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Rad" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Перед броском атаки с Rad выберите двойной рейтинг Felling или расчёт пробития для свойства Rad без удвоения AP цели."
+  },
+  litanyOfCleaning: {
+    key: "litanyOfCleaning", name: "Litany of Cleaning", tier: 1, patronage: "tzeentch",
+    prerequisites: "Tech-Use +0",
+    requirements: [
+      { type: "skill", key: "techUse", value: 0, specialization: "" }
+    ],
+    specializations: ["Bolt", "Flame", "Grav", "Las", "Launcher", "Melta", "Solid Projectile"],
+    specialization: "", repeatable: false,
+    description: "После ежедневного ухода длительностью не менее 30 минут оружие выбранной группы получает +1 к Надёжности в руках персонажа. Для экзотической специализации укажите конкретный тип, например Exotic (Rad)."
+  },
+  meltdown: {
+    key: "meltdown", name: "Meltdown", tier: 1, patronage: "tzeentch",
+    prerequisites: "Tech-Use +0, Weapon Training (Las)",
+    requirements: [
+      { type: "skill", key: "techUse", value: 0, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Las" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Для лаз-оружия с Power Setting при наличии металлического ножа полудействие и тест Tech-Use+10 разрешают эффект перегрузки. Успех даёт 3d10+10 Dmg, Pen 14, Blast (3) через 1d5 Раундов в начале Хода. При 1–4 Успехах срок бросает ГМ втайне, при 5+ — игрок. Провал выводит оружие из строя на смену ремонта, Критический Провал вызывает немедленное срабатывание. Эффект уничтожает оружие, батарею и нож. До срабатывания применяется правило магнитного крепления из Core."
+  },
+  needlestorm: {
+    key: "needlestorm", name: "Needlestorm", tier: 1, patronage: "undivided",
+    prerequisites: "BS 40, Exotic Weapon Training (Flechette или Needle)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "anyOf", key: "", value: 0, specialization: "", anyOf: [
+          { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Flechette" },
+          { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Needle" }
+        ] }
+    ],
+    specialization: "", repeatable: false,
+    description: "Стрельба на Подавление из флешетного или иглового оружия занимает полудействие."
+  },
+  plasmaExpertise: {
+    key: "plasmaExpertise", name: "Plasma Expertise", tier: 1, patronage: "undivided",
+    prerequisites: "I 40, Weapon Training (Plasma)",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Plasma" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Плазменное оружие со свойством Overheats получает +1 к Надёжности в руках персонажа."
+  },
+  shocker: {
+    key: "shocker", name: "Shocker", tier: 1, patronage: "tzeentch",
+    prerequisites: "BS 40, Exotic Weapon Training (Galvanic)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Galvanic" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Избирательное попадание гальванического оружия в голову получает Shocking. Выстрелы в глаза или сочленения шеи исключены."
+  },
+  sparks: {
+    key: "sparks", name: "Sparks", tier: 1, patronage: "tzeentch",
+    prerequisites: "I 40, Exotic Weapon Training (Arc)",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Arc" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При попадании дугового оружия бросьте 2d10. Большим результатом можно заменить кубик урона или Haywire одного из попаданий атаки. Дубль позволяет заменить один или оба кубика."
+  },
+  wallop: {
+    key: "wallop", name: "Wallop", tier: 1, patronage: "tzeentch",
+    prerequisites: "BS 40, Weapon Training (Solid Projectile)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Solid Projectile" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При Избирательном выстреле со Scatter с короткой дистанции или ближе первое попадание после Избеганий получает Concussive. Рейтинг равен 0 для головы, –1 для ноги или торса, –2 для руки."
+  },
+  weaponTech: {
+    key: "weaponTech", name: "Weapon-Tech", tier: 1, patronage: "undivided",
+    prerequisites: "I 40, Tech-Use +10",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "skill", key: "techUse", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Пять минут подготовки дают одному выстрелу плазменного, мельта- или экзотического стрелкового оружия +I.b к Dmg и Pen. Для следующего усиленного выстрела из этого оружия требуется новая подготовка."
+  },
+  welder: {
+    key: "welder", name: "Welder", tier: 1, patronage: "tzeentch",
+    prerequisites: "BS 40, Weapon Training (Melta)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Melta" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Избирательное попадание с Melta по технике при непоглощённом уроне также наносит Критический Эффект 1d5+1 в выбранную часть машины."
+  },
+  fieldAssembly: {
+    key: "fieldAssembly", name: "Field Assembly", tier: 2, patronage: "undivided",
+    prerequisites: "Trade (Weaponsmith) +0, Rapid Reload",
+    requirements: [
+      { type: "skill", key: "trade", value: 0, specialization: "Weaponsmith" },
+      { type: "talent", key: "rapidReload", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Полное действие позволяет на подготовленном пистолете, винтовке или длинной винтовке сменить штык, прицел либо комби-подствольник. Перезарядка комби-подствольника также занимает полное действие."
+  },
+  igniter: {
+    key: "igniter", name: "Igniter", tier: 2, patronage: "tzeentch",
+    prerequisites: "BS 40, Exotic Weapon Training (Phosphor)",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "talent", key: "exoticWeaponTraining", value: 0, specialization: "Phosphor" }
+    ],
+    specialization: "", repeatable: false,
+    description: "У Избирательного фосфорного попадания эффект зависит от зоны. Голова — Blinding игнорирует визоры и авточувства. Торс — переброс успешной проверки A против Горения. При Горении руки провал W+0 заставляет выпустить удерживаемый предмет, при Горении ноги — упасть."
+  },
+  lensTuning: {
+    key: "lensTuning", name: "Lens Tuning", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 40, Weapon Training (Las)",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Las" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Пять минут настройки дают лаз-оружию I.b зарядов. Расход одного заряда добавляет Felling (I.b) и Precise на одну атаку."
+  },
+  plasmaMastery: {
+    key: "plasmaMastery", name: "Plasma Mastery", tier: 2, patronage: "undivided",
+    prerequisites: "I 45, Plasma Expertise",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 45, specialization: "" },
+      { type: "talent", key: "plasmaExpertise", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В режиме Maximal плазма получает +2 Dmg и +2 Pen. Можно увеличить радиус Blast на 2. Если у оружия не было Blast, можно дать ему Blast (2), который больше не увеличивается этим Талантом или Maximal."
+  },
+  tandem: {
+    key: "tandem", name: "Tandem", tier: 2, patronage: "undivided",
+    prerequisites: "Trade (Weaponsmith) +10",
+    requirements: [
+      { type: "skill", key: "trade", value: 10, specialization: "Weaponsmith" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За четверть смены персонаж может объединить игровой профиль тяжёлого оружия с профилем винтовки или пистолета и выбирать профиль при атаке. Дополнительный профиль удваивает Rld и считается тяжёлым для стрельбы и применения в рукопашной. В чужих руках без Tandem установка получает –2 к Надёжности."
+  },
+  bolterDrill: {
+    key: "bolterDrill", name: "Bolter Drill", tier: 3, patronage: "nurgle",
+    prerequisites: "Weapon Training (Bolt)",
+    requirements: [
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Bolt" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Успешный стрелковый тест с Bolt получает дополнительный Успех."
+  },
+  batpackDump: {
+    key: "batpackDump", name: "Batpack Dump", tier: 3, patronage: "nurgle",
+    prerequisites: "Tech-Use +0, Weapon Training (Las)",
+    requirements: [
+      { type: "skill", key: "techUse", value: 0, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Las" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Лаз-оружие с Power Setting получает одну Длинную очередь с RoF 10, +1d10 Dmg и Storm (2). Модификатор атаки –30, кроме дистанции в упор и рукопашной. Расход от 20 зарядов с учётом множителей оружия. После атаки ремонт занимает смену."
+  },
+  exoticWeaponTraining: {
+    key: "exoticWeaponTraining", name: "Exotic Weapon Training", tier: 2, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    customSpecialization: true, specializations: ["Galvanic", "Rad", "Flechette", "Needle", "Arc", "Phosphor"],
+    specialization: "", repeatable: false,
+    description: "Снимает штраф –20 к WS или BS при использовании выбранного экзотического оружия или группы с соответствующей пометкой Ex. Каждая специализация приобретается отдельно."
+  },
   // Огнемётчик и Метание (Core, стр. 82), зависимости из Арсенала (стр. 86).
   weaponTraining: {
     key: "weaponTraining", name: "Weapon Training", tier: 1, patronage: "undivided",

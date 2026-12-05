@@ -54,6 +54,13 @@ function validateSpecialization(
   definition,
   specialization
 ) {
+  if (definition.key === "litanyOfCleaning") {
+    const exotic = /^exotic\s*\(([^()]*)\)$/i.exec(specialization);
+    if (exotic) {
+      const group = exotic[1].trim().replace(/\s+/g, " ");
+      if (group && group !== "*") return `Exotic (${group})`;
+    }
+  }
   if (definition.customSpecialization) {
     const spec = specialization.replace(/\s+/g, " ").trim();
     if (!spec || spec === "*") {
