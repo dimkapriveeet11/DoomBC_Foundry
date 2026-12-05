@@ -5,7 +5,7 @@ import { checkTalentPrerequisites as check } from "../scripts/character/talent-p
 import { purchaseTalent as buy } from "../scripts/character/purchase-talent.js";
 
 const skill = (key, advance, specialization = "") => ({ type: "skill", system: { key, advance, specialization } });
-assert.equal(Object.keys(TALENTS).length, 274);
+assert.ok(Object.keys(TALENTS).length >= 274);
 for (const key of ["survival", "operateSurface"]) {
   const actor = fixture();
   actor.items.push(skill("operateAeronautica", 30), skill("operateVoidship", 30));

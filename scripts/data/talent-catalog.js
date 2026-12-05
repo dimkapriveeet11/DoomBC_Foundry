@@ -1,7 +1,141 @@
 // Core, стр. 79. Это ограничение действует для всех 36 Талантов «Стрелка».
-const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
+const SHOOTER_LIMIT = " Для орудий техники действует при стрельбе из люка или из рук шагохода. Отдельное исключение для выбранного шасси даёт Tank Ace (стр. 88).";
+
+// Core p. 88 names Aeronautica explicitly for Dive and leaves other Operate requirements open.
+function pilotOperateRequirement(value) {
+  return {
+    type: "anyOf", key: "", value: 0, specialization: "",
+    anyOf: ["operateSurface", "operateAeronautica", "operateVoidship"].map(key => ({
+      type: "skill", key, value, specialization: ""
+    }))
+  };
+}
 
 export const TALENTS = {
+  // Пилот — Core, стр. 88.
+  pedalToMetal: {
+    key: "pedalToMetal", name: "Pedal to Metal", tier: 1, patronage: "slaanesh",
+    prerequisites: "P 40, Operate +0",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 40, specialization: "" },
+      pilotOperateRequirement(0)
+    ],
+    specialization: "", repeatable: false,
+    description: "До конца Хода можно увеличить SPD машины на P.b водителя. В этот Ход машина не поворачивает, а до начала следующего Хода водителя ей недоступны Виражи и Уклонения."
+  },
+  pushTheLimit: {
+    key: "pushTheLimit", name: "Push the Limit", tier: 1, patronage: "undivided",
+    prerequisites: "Operate +0, Technical Knock",
+    requirements: [
+      pilotOperateRequirement(0),
+      { type: "talent", key: "technicalKnock", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Раунд водитель может получить +10 к тесту Operate на манёвр. При неудаче каждый Провал наносит Шасси 1 непоглощаемого урона."
+  },
+  putThatOut: {
+    key: "putThatOut", name: "Put That Out!", tier: 1, patronage: "nurgle",
+    prerequisites: "A 35",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За полное действие персонаж тушит Пожар в машине и получает 1 Усталости и 1d10 E(Fl) Dmg с игнорированием брони."
+  },
+  screechingSteel: {
+    key: "screechingSteel", name: "Screeching Steel", tier: 1, patronage: "nurgle",
+    prerequisites: "S 45",
+    requirements: [
+      { type: "characteristic", key: "strength", value: 45, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет совершить выстрел с поломкой «Орудие Заклинило» ценой 1 Усталости за выстрел. Для этого нужно управлять орудием напрямую. Применяется в машинах Гвардии и Орков, а также для орудий в люке."
+  },
+  aceOperator: {
+    key: "aceOperator", name: "Ace Operator", tier: 2, patronage: "slaanesh",
+    prerequisites: "Operate +10",
+    requirements: [
+      pilotOperateRequirement(10)
+    ],
+    specialization: "", repeatable: false,
+    description: "За 1 Очко Бесчестия уменьшает число Провалов теста вождения на A.b. Так провал можно превратить максимум в 1 Успех."
+  },
+  dive: {
+    key: "dive", name: "Dive", tier: 2, patronage: "slaanesh",
+    prerequisites: "Operate (Aeronautica) +10",
+    requirements: [
+      { type: "skill", key: "operateAeronautica", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "На Высокой высоте вместо Виража пилот может перейти на Приземную высоту и избежать всех направленных по нему атак. Затем самолёт входит в Штопор."
+  },
+  hotshotPilot: {
+    key: "hotshotPilot", name: "Hotshot Pilot", tier: 2, patronage: "undivided",
+    prerequisites: "A 40",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет без обучения водить технику ксеносов и незнакомые модели техники со штрафом –10."
+  },
+  jink: {
+    key: "jink", name: "Jink", tier: 2, patronage: "slaanesh",
+    prerequisites: "Operate +20",
+    requirements: [
+      pilotOperateRequirement(20)
+    ],
+    specialization: "", repeatable: false,
+    description: "При расходе Очка Бесчестия на переброс Виража или Уклонения шагохода второй бросок игнорирует штрафы за Размер машины и отрицательную Маневренность."
+  },
+  rollWithIt: {
+    key: "rollWithIt", name: "Roll With It", tier: 2, patronage: "undivided",
+    prerequisites: "Dodge +10, Operate +10",
+    requirements: [
+      { type: "skill", key: "dodge", value: 10, specialization: "" },
+      pilotOperateRequirement(10)
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет Уклоняться от действующих на экипаж эффектов аварии, как от атаки. При успешном Уклонении от взрыва боекомплекта персонаж всё равно получает урон, рассчитанный как для находящегося снаружи."
+  },
+  senseOfBalance: {
+    key: "senseOfBalance", name: "Sense of Balance", tier: 2, patronage: "nurgle",
+    prerequisites: "P 40",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При Опрокидывании шагохода успешный тест Operate(P)–10 отменяет этот эффект."
+  },
+  holdHarder: {
+    key: "holdHarder", name: "Hold Harder!", tier: 3, patronage: "undivided",
+    prerequisites: "Operate +20",
+    requirements: [
+      pilotOperateRequirement(20)
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Раунд можно прибавить +20 к тесту Operate на манёвр. При провале машина получает Критический Эффект 1d5 в Шасси."
+  },
+  tankAce: {
+    key: "tankAce", name: "Tank Ace", tier: 3, patronage: "tzeentch",
+    prerequisites: "I 40, Command +0, Operate +30",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "skill", key: "command", value: 0, specialization: "" },
+      pilotOperateRequirement(30)
+    ],
+    customSpecialization: true,
+    specialization: "", repeatable: false,
+    description: "Выберите группу техники на одном шасси. На такой машине пилот может применять Таланты «Стрелка» к орудию, которым управляет лично. Командир может передать экипажу под своим Командным Присутствием до половины I.b (округление вверх) собственных Талантов «Стрелка» для применения с орудиями техники."
+  },
+  tankCommander: {
+    key: "tankCommander", name: "Tank Commander", tier: 3, patronage: "undivided",
+    prerequisites: "Command +10",
+    requirements: [
+      { type: "skill", key: "command", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "На станции командира позволяет всему экипажу действовать по его Инициативе. Раз в Ход командир может свободным действием дать экипажу Короткую Команду. Бонус к стрельбе главным орудием от команды заряжающему может получить сам командир."
+  },
   // Всадник (Core, стр. 87). Байки относятся к Operate (Surface), стр. 60.
   defensiveRider: {
     key: "defensiveRider", name: "Defensive Rider", tier: 1, patronage: "nurgle",
