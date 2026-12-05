@@ -1,3 +1,5 @@
+import { getSpaceMarineFlag } from "./space-marine.js";
+
 import {
   getTalentDefinition
 } from "../data/talent-catalog.js";
@@ -227,12 +229,15 @@ function checkTalentRequirement(
       requirement.specialization ?? ""
     ).trim();
 
-  const talent =
+  let talent =
     findTalent(
       actor,
       requirement.key,
       specialization
     );
+  if (!talent && specialization && ["weaponTraining", "meleeTraining"].includes(requirement.key)) {
+    talent = findTalent(actor, "legionWeaponTraining");
+  }
 
   const definition =
     getTalentDefinition(
@@ -304,6 +309,12 @@ function checkRequirement(
   requirement
 ) {
   switch (requirement.type) {
+    case "race": {
+      const races = actor.items.filter(item => item.type === "race");
+      const current = races.length === 1 ? getSpaceMarineFlag(races[0]) : null;
+      return { type: "race", key: requirement.key, label: "Космодесантник",
+        required: true, current, met: requirement.key === "spaceMarine" && current === true };
+    }
     case "resource":
       return checkResourceRequirement(actor, requirement);
 

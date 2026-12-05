@@ -1,17 +1,14 @@
+import { getSpaceMarineFlag } from "./space-marine.js";
+
 // Core p. 67. Wound effects are deliberately separate from purchasing.
 export function getSoundConstitutionDetails(actor) {
   const races = actor.items.filter(item => item.type === "race");
   if (races.length !== 1) {
     throw new Error("DoomBC | Для Sound Constitution нужна ровно одна раса персонажа.");
   }
-  const race = races[0];
-  let isSpaceMarine = race.system.isSpaceMarine;
-  if (typeof isSpaceMarine !== "boolean") {
-    // Compatibility for existing world Items; never classify unknown names as human.
-    const name = String(race.name ?? "").trim().toLowerCase();
-    if (["человек", "human"].includes(name)) isSpaceMarine = false;
-    else if (["космодесантник", "space marine", "астартес", "astartes"].includes(name)) isSpaceMarine = true;
-    else throw new Error("DoomBC | Укажите system.isSpaceMarine (true/false) у расы для лимита Sound Constitution.");
+  const isSpaceMarine = getSpaceMarineFlag(races[0]);
+  if (isSpaceMarine === null) {
+    throw new Error("DoomBC | Укажите system.isSpaceMarine (true/false) у расы для лимита Sound Constitution.");
   }
   const characteristic = actor.system.characteristics?.toughness;
   if (!characteristic || !Number.isFinite(characteristic.base)) {

@@ -1,4 +1,457 @@
+// Core, стр. 79. Это ограничение действует для всех 36 Талантов «Стрелка».
+const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
+
 export const TALENTS = {
+  // Огнемётчик и Метание (Core, стр. 82), зависимости из Арсенала (стр. 86).
+  weaponTraining: {
+    key: "weaponTraining", name: "Weapon Training", tier: 1, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    specializations: ["Bolt", "Bow", "Chain", "Flame", "Grav", "Las", "Launcher", "Melta", "Plasma", "Power", "Primary", "Shock", "Solid Projectile"],
+    specialization: "", repeatable: false,
+    description: "Владение выбранным классом оружия снимает штраф –20 к его тестам WS и BS. Для гранат тренировка не требуется."
+  },
+  legionWeaponTraining: {
+    key: "legionWeaponTraining", name: "Legion Weapon Training", tier: 1, patronage: "undivided",
+    prerequisites: "Космодесантник",
+    requirements: [
+      { type: "race", key: "spaceMarine", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Персонаж считается имеющим все специализации Weapon Training и Melee Training."
+  },
+  fireDance: {
+    key: "fireDance", name: "Fire Dance", tier: 1, patronage: "tzeentch",
+    prerequisites: "A 40, Weapon Training (Flame)",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Flame" }
+    ],
+    specialization: "", repeatable: false,
+    description: "После тестов A против попадания шаблоном, но до Избеганий, выберите одну цель. Она получает –20 к тесту A против Горения и –40 к первому тесту паники от Горения."
+  },
+  fireMaze: {
+    key: "fireMaze", name: "Fire Maze", tier: 1, patronage: "tzeentch",
+    prerequisites: "I 35, Weapon Training (Flame)",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 35, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Flame" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При определении Linger огнемёта бросьте дважды и выберите один результат."
+  },
+  friendlyFire: {
+    key: "friendlyFire", name: "Friendly Fire", tier: 1, patronage: "undivided",
+    prerequisites: "P 40",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При использовании Spray выбранные цели в пределах дальности получают +30 к тесту A против попадания."
+  },
+  pyromaniac: {
+    key: "pyromaniac", name: "Pyromaniac", tier: 2, patronage: "khorne",
+    prerequisites: "Weapon Training (Flame)",
+    requirements: [
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Flame" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Цели атак со Spray и Flame перебрасывают успешные тесты против Горения. Цели в укрытии получают –20 к этим тестам. Укрытия под шаблоном горят 1d5+1 Раундов. Завершивший Ход в таком укрытии загорается автоматически."
+  },
+  sprayer: {
+    key: "sprayer", name: "Sprayer", tier: 2, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    specialization: "", repeatable: false,
+    description: "Цели под шаблоном Spray получают –20 к тесту A против попадания. Обычные тесты Избегания проходят отдельно."
+  },
+  torrent: {
+    key: "torrent", name: "Torrent", tier: 3, patronage: "tzeentch",
+    prerequisites: "Tech-Use +0, Weapon Training (Flame)",
+    requirements: [
+      { type: "skill", key: "techUse", value: 0, specialization: "" },
+      { type: "talent", key: "weaponTraining", value: 0, specialization: "Flame" }
+    ],
+    specialization: "", repeatable: false,
+    description: "После одной смены работы над своим огнемётом персонаж может удвоить расход боеприпасов и заменить каплю на Blast(Rng/5+1) в прямой видимости в пределах двойной дальности. Для попадания действуют правила Spray."
+  },
+  clobber: {
+    key: "clobber", name: "Clobber", tier: 1, patronage: "khorne",
+    prerequisites: "Athletics +0",
+    requirements: [
+      { type: "skill", key: "athletics", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Попадание метательным предметом весом от ¼ веса цели требует от неё теста S+0 против падения. От ½ веса цели тест получает –10, при весе больше веса цели — –20."
+  },
+  grenadeCooking: {
+    key: "grenadeCooking", name: "Grenade Cooking", tier: 1, patronage: "nurgle",
+    prerequisites: "Logic +0",
+    requirements: [
+      { type: "skill", key: "logic", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "До броска гранаты можно пройти Logic(I)+0. При успехе штраф к Уклонению равен –5 за Успех. При провале граната получает Very Unreliable, и персонаж обязан завершить бросок."
+  },
+  volleyThrow: {
+    key: "volleyThrow", name: "Volley Throw", tier: 1, patronage: "slaanesh",
+    prerequisites: "BS 40, A 40, Quick Draw",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 40, specialization: "" },
+      { type: "characteristic", key: "agility", value: 40, specialization: "" },
+      { type: "talent", key: "quickDraw", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Для метательных ножей, флешетов и сходного оружия доступна Длинная очередь с модификатором +0. Выберите RoF от 2 до 4, для руки с иным числом пальцев верхняя граница равна числу пальцев минус один. Бонус Прицеливания не применяется."
+  },
+  grenadier: {
+    key: "grenadier", name: "Grenadier", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 35",
+    requirements: [
+      { type: "characteristic", key: "ballisticSkill", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При промахе гранатой можно сократить смещение на BS.b. Если шаблон затем не задевает врагов или задевает союзника, можно перебросить направление смещения. Бросок рикошетом не получает штрафа к попаданию."
+  },
+  balearic: {
+    key: "balearic", name: "Balearic", tier: 3, patronage: "undivided",
+    prerequisites: "A 50, Athletics +10",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 50, specialization: "" },
+      { type: "skill", key: "athletics", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При расчёте дальности и урона метательного и примитивного стрелкового оружия прибавьте к S.b половину A.b с округлением вверх."
+  },
+  runningThrow: {
+    key: "runningThrow", name: "Running Throw", tier: 3, patronage: "slaanesh",
+    prerequisites: "A 40, Acrobatics +20",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" },
+      { type: "skill", key: "acrobatics", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Ход при Движении успешный тест Acrobatics–10 даёт дополнительную атаку метательным оружием или гранатой, кроме бомб. Она проводится свободным действием с дальностью S.b×2 м и не расходует атаку Хода."
+  },
+  // Стрелок — Core, стр. 79–81. Deadeye Shot, Sharpshooter и Trick Shooter уже есть ниже.
+  aimFocus: {
+    key: "aimFocus", name: "Aim Focus", tier: 1, patronage: "undivided",
+    prerequisites: "BS 35, P 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""},
+      {type: "characteristic", key: "perception", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Любое Прицеливание за 1 Реакцию даёт свой бонус ко всем стрелковым атакам до конца следующего Хода или до следующего Прицеливания, если оно наступит раньше." + SHOOTER_LIMIT
+  },
+  chamberIn: {
+    key: "chamberIn", name: "Chamber In", tier: 1, patronage: "undivided",
+    prerequisites: "Rapid Reload",
+    requirements: [
+      {type: "talent", key: "rapidReload", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Ход свободным действием заряжает один патрон с бандольера или пояса. Требуется винтовка либо длинная винтовка в двух руках или пистолет и свободная рука. Применяется только к оружию с отдельными патронами." + SHOOTER_LIMIT
+  },
+  controlledBurst: {
+    key: "controlledBurst", name: "Controlled Burst", tier: 1, patronage: "nurgle",
+    prerequisites: "BS 35, P 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""},
+      {type: "characteristic", key: "perception", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "После Короткой или Длинной очереди можно снизить расчётный RoF до половины обычного (округление вверх). Минимум — число попаданий без бонусных попаданий оружия плюс один. Не применяется к Широкой очереди и Подавлению." + SHOOTER_LIMIT
+  },
+  doubleGrip: {
+    key: "doubleGrip", name: "Double Grip", tier: 1, patronage: "tzeentch",
+    prerequisites: "BS 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Для пистолета в двух руках бонус Полуприцеливания равен +15, Полного Прицеливания +30. Короткая очередь получает +5, Длинная +10." + SHOOTER_LIMIT
+  },
+  doubleTap: {
+    key: "doubleTap", name: "Double Tap", tier: 1, patronage: "nurgle",
+    prerequisites: "BS 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "При неизбирательной очереди можно назначить первое попадание после Избеганий в торс, второе в голову. Все дальнейшие попадания этой очереди становятся промахами." + SHOOTER_LIMIT
+  },
+  fireThreat: {
+    key: "fireThreat", name: "Fire Threat", tier: 1, patronage: "nurgle",
+    prerequisites: "BS 35, Intimidate +0",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""},
+      {type: "skill", key: "intimidate", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет использовать BS вместо WS при Давлении со стрелковым оружием, кроме длинной винтовки и тяжёлого оружия. При успехе стрелок остаётся на месте, когда цель отступает." + SHOOTER_LIMIT
+  },
+  vigilance: {
+    key: "vigilance", name: "Vigilance", tier: 1, patronage: "tzeentch",
+    prerequisites: "P 40",
+    requirements: [
+      {type: "characteristic", key: "perception", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Для определения очерёдности одновременных действий, включая Караул и Задержку, можно использовать P вместо A, если действие персонажа — стрельба." + SHOOTER_LIMIT
+  },
+  bulgingBiceps: {
+    key: "bulgingBiceps", name: "Bulging Biceps", tier: 2, patronage: "nurgle",
+    prerequisites: "S 45",
+    requirements: [
+      {type: "characteristic", key: "strength", value: 45, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Снимает штрафы за стрельбу из тяжёлого оружия без Закрепления." + SHOOTER_LIMIT
+  },
+  commando: {
+    key: "commando", name: "Commando", tier: 2, patronage: "undivided",
+    prerequisites: "BS 45, S 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 45, specialization: ""},
+      {type: "characteristic", key: "strength", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Для игровых механик винтовки со свойством Carbine считаются пистолетами. Исключение — стрельба в рукопашной." + SHOOTER_LIMIT
+  },
+  coveringFire: {
+    key: "coveringFire", name: "Covering Fire", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 40, P 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""},
+      {type: "characteristic", key: "perception", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "В конце Выхода из Боя позволяет свободным действием дать Короткую или Длинную очередь с –20 из пистолета или обычной винтовки по бывшим противникам в рукопашной. Для Натиска на стрелка в свой следующий Ход им нужен тест Подавления +10 для Короткой очереди или +0 для Длинной." + SHOOTER_LIMIT
+  },
+  crackShot: {
+    key: "crackShot", name: "Crack Shot", tier: 2, patronage: "tzeentch",
+    prerequisites: "BS 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Стрелковая атака получает +2 Dmg, когда наносит Отрицательные Раны." + SHOOTER_LIMIT
+  },
+  dragoon: {
+    key: "dragoon", name: "Dragoon", tier: 2, patronage: "undivided",
+    prerequisites: "BS 45",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 45, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "На 10 уменьшает штраф за нестабильную платформу при стрельбе из пистолетов, винтовок и длинных винтовок." + SHOOTER_LIMIT
+  },
+  fullFire: {
+    key: "fullFire", name: "Full Fire", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "За Реакцию позволяет одновременно атаковать одной парой оружия. Допустимые пары — винтовка и её комби-подствольник, оружие в руке и на её запястье, тяжёлое оружие и встроенное через Tandem. Все эти атаки получают –10." + SHOOTER_LIMIT
+  },
+  hairTrigger: {
+    key: "hairTrigger", name: "Hair Trigger", tier: 2, patronage: "tzeentch",
+    prerequisites: "BS 50, A 40, P 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "characteristic", key: "agility", value: 40, specialization: ""},
+      {type: "characteristic", key: "perception", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Раунд до броска на попадание из Караула можно провести встречный тест Awareness(P)+0. Победа даёт стрелку первенство и свойство Незримое для выстрела. Не применяется к метательному оружию, спреям и видимым дозвуковым снарядам." + SHOOTER_LIMIT
+  },
+  hipShooting: {
+    key: "hipShooting", name: "Hip Shooting", tier: 2, patronage: "undivided",
+    prerequisites: "BS 40, A 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""},
+      {type: "characteristic", key: "agility", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "За одно полное действие сочетает Полное Движение и неизбирательный Одиночный Выстрел в любом порядке. Исключены длинные винтовки и тяжёлое оружие." + SHOOTER_LIMIT
+  },
+  marksman: {
+    key: "marksman", name: "Marksman", tier: 2, patronage: "tzeentch",
+    prerequisites: "BS 35, I 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""},
+      {type: "characteristic", key: "intelligence", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Снимает штрафы к стрельбе за дальнюю и экстремальную дистанцию." + SHOOTER_LIMIT
+  },
+  onThisMark: {
+    key: "onThisMark", name: "On This Mark", tier: 2, patronage: "undivided",
+    prerequisites: "P 40, Logic +10",
+    requirements: [
+      {type: "characteristic", key: "perception", value: 40, specialization: ""},
+      {type: "skill", key: "logic", value: 10, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет стрелять без штрафа за невидимую цель по её координатам или изображению от союзника. Такой выстрел не получает бонуса Прицеливания и не может быть Избирательным." + SHOOTER_LIMIT
+  },
+  saturationFire: {
+    key: "saturationFire", name: "Saturation Fire", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 35",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 35, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Половина промахов очереди (округление вверх) попадает в укрытие цели или в другое укрытие не далее 2 м от неё. ГМ может разрешить более далёкое укрытие при малом угловом расстоянии. При Подавлении каждый промах повреждает выбранное укрытие в области." + SHOOTER_LIMIT
+  },
+  scanningAdvance: {
+    key: "scanningAdvance", name: "Scanning Advance", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 40, P 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""},
+      {type: "characteristic", key: "perception", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Полудвижение и Караул можно объединить в полное действие. Сектор Караула расширяется до 90°." + SHOOTER_LIMIT
+  },
+  stormOfLead: {
+    key: "stormOfLead", name: "Storm of Lead", tier: 2, patronage: "nurgle",
+    prerequisites: "BS 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "По Ордам Короткая или Длинная очередь, а также оружие с Blast или Spray наносят дополнительно половину BS.b (округление вверх) урона в Магнитуду." + SHOOTER_LIMIT
+  },
+  tankHunter: {
+    key: "tankHunter", name: "Tank Hunter", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 40, Common Lore (War) +20",
+    requirements: [
+      {type: "characteristic", key: "intelligence", value: 40, specialization: ""},
+      {type: "skill", key: "commonLore", value: 20, specialization: "War"}
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Ход свободным действием тест Common Lore (War)–10 даёт +2×I.b к Pen против выбранной модели техники до конца боя. При 1–3 Провалах можно повторить тест в следующий Ход, при 4+ повтор для этой модели в текущем бою невозможен." + SHOOTER_LIMIT
+  },
+  terrorSniper: {
+    key: "terrorSniper", name: "Terror Sniper", tier: 2, patronage: "tzeentch",
+    prerequisites: "Intimidate +10, Trick Shooter",
+    requirements: [
+      {type: "skill", key: "intimidate", value: 10, specialization: ""},
+      {type: "talent", key: "trickShooter", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "После попадания Избирательной атакой с Accurate и любым Прицеливанием позволяет пройти Intimidate(BS)+0. При успехе враги, видевшие попадание в радиусе числа Успехов в метрах от него, тестируют Подавление +0 (–20, если не знают позиции стрелка)." + SHOOTER_LIMIT
+  },
+  trackingAim: {
+    key: "trackingAim", name: "Tracking Aim", tier: 2, patronage: "tzeentch",
+    prerequisites: "BS 50, P 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "characteristic", key: "perception", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "При Прицеливании успешный P+0 позволяет в следующем выстреле игнорировать штрафы за скорость, высоту и Таланты, затрудняющие стрельбу по целям при Беге или Натиске." + SHOOTER_LIMIT
+  },
+  appliedPhysics: {
+    key: "appliedPhysics", name: "Applied Physics", tier: 3, patronage: "undivided",
+    prerequisites: "BS 50, I 40, Logic +20",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "characteristic", key: "intelligence", value: 40, specialization: ""},
+      {type: "skill", key: "logic", value: 20, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "После Избеганий от попадания с Blast позволяет сместить шаблон на расстояние до половины BS.b в метрах (округление вверх). Уже уклонившаяся цель может продолжить Уклонение при достаточном SPD." + SHOOTER_LIMIT
+  },
+  cageFiring: {
+    key: "cageFiring", name: "Cage Firing", tier: 3, patronage: "nurgle",
+    prerequisites: "BS 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "При Широкой Длинной очереди по одной цели позволяет дополнительно снизить эффективный RoF на 3. Цели требуется вдвое больше Успехов на Уклонение." + SHOOTER_LIMIT
+  },
+  drawFire: {
+    key: "drawFire", name: "Draw Fire", tier: 3, patronage: "undivided",
+    prerequisites: "BS 50, A 50, Quick Draw",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "characteristic", key: "agility", value: 50, specialization: ""},
+      {type: "talent", key: "quickDraw", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Раунд при снятии пистолета с удобной разгрузки можно свободным действием сделать неизбирательный Одиночный Выстрел. Он не учитывается при подсчёте других атак в этот Ход." + SHOOTER_LIMIT
+  },
+  eyeOfVengeance: {
+    key: "eyeOfVengeance", name: "Eye of Vengeance", tier: 3, patronage: "tzeentch",
+    prerequisites: "BS 50, Inf 30",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "resource", key: "infamy", value: 30, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "За 1 Очко Бесчестия одно стрелковое оружие получает +Inf.b к Dmg и Pen до конца Хода. Пси-Чутьё обнаруживает этот эффект при 3+ Успехах." + SHOOTER_LIMIT
+  },
+  masterDragoon: {
+    key: "masterDragoon", name: "Master Dragoon", tier: 3, patronage: "undivided",
+    prerequisites: "BS 50, Dragoon",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""},
+      {type: "talent", key: "dragoon", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Убирает все штрафы за нестабильную платформу при стрельбе из пистолетов, винтовок и длинных винтовок." + SHOOTER_LIMIT
+  },
+  mightyShot: {
+    key: "mightyShot", name: "Mighty Shot", tier: 3, patronage: "nurgle",
+    prerequisites: "BS 40",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Добавляет половину BS.b (округление вверх) к стрелковому урону. Урон по площади от Blast и Spray не получает бонуса, но прямое попадание в цель в центре Blast получает." + SHOOTER_LIMIT
+  },
+  runAndGun: {
+    key: "runAndGun", name: "Run and Gun", tier: 3, patronage: "undivided",
+    prerequisites: "BS 40, Quick Store",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 40, specialization: ""},
+      {type: "talent", key: "quickStore", value: 0, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Во время Натиска можно в любой точке пути свободным действием сделать неизбирательный выстрел из нетяжёлого оружия, сложить его и достать рукопашное. Если стрелковое оружие осталось в руках, в этот Ход из него нельзя стрелять в рукопашной, включая Bayonet Charge." + SHOOTER_LIMIT
+  },
+  sniperAssassin: {
+    key: "sniperAssassin", name: "Sniper Assassin", tier: 3, patronage: "tzeentch",
+    prerequisites: "BS 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Одиночный Выстрел с Accurate после Полного Прицеливания получает свойство Незримое. На 3, 5, 7 и 9 Успехах попадания можно получить до четырёх дополнительных кубиков урона." + SHOOTER_LIMIT
+  },
+  sureShot: {
+    key: "sureShot", name: "Sure Shot", tier: 3, patronage: "tzeentch",
+    prerequisites: "BS 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "После успешного Одиночного Выстрела за 1 ОБ цель получает –10 ко всем броскам Избегания против выстрела за каждый Успех попадания." + SHOOTER_LIMIT
+  },
+  targetSelection: {
+    key: "targetSelection", name: "Target Selection", tier: 3, patronage: "undivided",
+    prerequisites: "BS 50",
+    requirements: [
+      {type: "characteristic", key: "ballisticSkill", value: 50, specialization: ""}
+    ],
+    specialization: "", repeatable: false,
+    description: "Убирает штраф за стрельбу по цели, связанной рукопашной. Промах может задеть другого врага, но не союзника." + SHOOTER_LIMIT
+  },
   // Берсерк — Core, стр. 77–78. Hatred: Tier 2 или Tier 1 для узкой специализации.
   berserkCharge: {
     "key": "berserkCharge",
@@ -2096,7 +2549,7 @@ export const TALENTS = {
     repeatable: false,
 
     description:
-      "Уменьшает штраф за Избирательный выстрел и связанные прицельные атаки."
+      "На 10 уменьшает штраф за Избирательную стрелковую атаку или Размер цели ниже 0." + SHOOTER_LIMIT
   },
 
   sharpshooter: {
@@ -2128,7 +2581,7 @@ export const TALENTS = {
     repeatable: false,
 
     description:
-      "Дополнительно уменьшает штрафы при точной стрельбе."
+      "Ещё на 10 уменьшает штраф за Избирательную стрелковую атаку или Размер цели ниже 0." + SHOOTER_LIMIT
   },
 
   calmWinds: {
@@ -3384,7 +3837,7 @@ export const TALENTS = {
     ],
     "specialization": "",
     "repeatable": false,
-    "description": "Уменьшает на 30 штрафы за атаки по необычным целям, которые не наносят прямого урона персонажам, например по летящей гранате."
+    "description": "Уменьшает на 30 штрафы за атаки по необычным целям, которые не наносят прямого урона персонажам, например по летящей гранате." + SHOOTER_LIMIT
   },
 
   // СТОЙКОСТЬ — Core, стр. 67–68. Данные/покупка; эффекты не автоматизированы.
