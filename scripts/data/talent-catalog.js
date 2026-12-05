@@ -2,6 +2,110 @@
 const SHOOTER_LIMIT = " Для орудий техники действует только при стрельбе из орудия в люке или в руках шагохода.";
 
 export const TALENTS = {
+  // Всадник (Core, стр. 87). Байки относятся к Operate (Surface), стр. 60.
+  defensiveRider: {
+    key: "defensiveRider", name: "Defensive Rider", tier: 1, patronage: "nurgle",
+    prerequisites: "",
+    requirements: [],
+    specialization: "", repeatable: false,
+    description: "Верхом можно принять на себя все неизбирательные попадания атаки вместо распределения между персонажем и скакуном или байком. Это возможно только для атак, от которых персонаж мог бы Избегать."
+  },
+  saddleJump: {
+    key: "saddleJump", name: "Saddle Jump", tier: 1, patronage: "undivided",
+    prerequisites: "",
+    requirements: [],
+    specialization: "", repeatable: false,
+    description: "Оседлать скакуна или байк либо Спешиться можно свободным действием."
+  },
+  skilledRider: {
+    key: "skilledRider", name: "Skilled Rider", tier: 1, patronage: "undivided",
+    prerequisites: "Survival +10 или Operate (Surface) +10",
+    requirements: [
+      { type: "anyOf", key: "", value: 0, specialization: "", anyOf: [
+          { type: "skill", key: "survival", value: 10, specialization: "" },
+          { type: "skill", key: "operateSurface", value: 10, specialization: "" }
+        ] }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать тесты, чтобы удержаться в седле. При гибели или падении скакуна либо байка успешный тест Survival(A)+10 или Operate(A)+10 соответственно позволяет приземлиться на ноги без урона от падения независимо от скорости."
+  },
+  trot: {
+    key: "trot", name: "Trot", tier: 1, patronage: "nurgle",
+    prerequisites: "Survival +0 или Operate (Surface) +0",
+    requirements: [
+      { type: "anyOf", key: "", value: 0, specialization: "", anyOf: [
+          { type: "skill", key: "survival", value: 0, specialization: "" },
+          { type: "skill", key: "operateSurface", value: 0, specialization: "" }
+        ] }
+    ],
+    specialization: "", repeatable: false,
+    description: "При движении не более SPD за Ход скакун или байк игнорирует Трудный Ландшафт. Действия всадника и пассажира не получают штрафов за движение."
+  },
+  ironMount: {
+    key: "ironMount", name: "Iron Mount", tier: 2, patronage: "slaanesh",
+    prerequisites: "P 30",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "После Избеганий успешный тест Survival–10 или соответствующего Operate–10 переносит все попадания замеченной атаки на скакуна или байк. При 3+ Успехах его AP против этой атаки увеличивается на число Успехов минус 2. Лимит применений за Раунд равен половине P.b с округлением вверх."
+  },
+  hussar: {
+    key: "hussar", name: "Hussar", tier: 2, patronage: "khorne",
+    prerequisites: "WS 40",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При Верховой Атаке бонусное верховое полудействие даёт ещё одну Верховую Атаку по другой цели на пути. Обе атаки можно направить в одну Орду, при этом обе получают Devastating (2)."
+  },
+  mountSense: {
+    key: "mountSense", name: "Mount Sense", tier: 2, patronage: "slaanesh",
+    prerequisites: "Survival +10",
+    requirements: [
+      { type: "skill", key: "survival", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Когда всадник приспосабливается к ходу скакуна, оба действуют по Инициативе всадника. Скакун получает бонус к тестам Трудного Ландшафта, равный продвижению Survival всадника."
+  },
+  squire: {
+    key: "squire", name: "Squire", tier: 2, patronage: "undivided",
+    prerequisites: "A 40, Command +0",
+    requirements: [
+      { type: "characteristic", key: "agility", value: 40, specialization: "" },
+      { type: "skill", key: "command", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Снимает штраф –10 к маневрированию с пассажиром. Штрафы пассажира к физическим действиям верхом уменьшаются на 10. Раз в Ход всадник может свободным действием дать пассажиру Короткую Команду."
+  },
+  unstoppableCharge: {
+    key: "unstoppableCharge", name: "Unstoppable Charge", tier: 2, patronage: "khorne",
+    prerequisites: "WS 40",
+    requirements: [
+      { type: "characteristic", key: "weaponSkill", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При Натиске верхом или на байке рукопашные атаки самого всадника получают Felling с рейтингом в половину WS.b с округлением вверх. Эффект не распространяется на атаки скакуна и лезвий байка."
+  },
+  dragonKnight: {
+    key: "dragonKnight", name: "Dragon Knight", tier: 3, patronage: "undivided",
+    prerequisites: "Survival +20",
+    requirements: [
+      { type: "skill", key: "survival", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Если хищный ксенозверь или демонический скакун и всадник действуют в одну Инициативу, за полудействие можно пройти Survival–10. До броска выбирают Атаки или Избегания скакуна. При успехе выбранные тесты получают +3 за каждый Успех до начала следующего общего Хода."
+  },
+  roadkill: {
+    key: "roadkill", name: "Roadkill", tier: 3, patronage: "khorne",
+    prerequisites: "Operate (Surface) +20, Trade (Engineer) +0",
+    requirements: [
+      { type: "skill", key: "operateSurface", value: 20, specialization: "" },
+      { type: "skill", key: "trade", value: 0, specialization: "Engineer" }
+    ],
+    specialization: "", repeatable: false,
+    description: "На личном байке, подготовленном не менее четверти смены, успешный Напролом сбивает цель с ног. Урон заменяется на 2d10+A.b R Dmg с Pen P.b и свойством Tearing."
+  },
   // Арсенал (Core, стр. 86) и социальная зависимость Peer (стр. 91).
   ancientWarrior: {
     key: "ancientWarrior", name: "Ancient Warrior", tier: 1, patronage: "undivided",
