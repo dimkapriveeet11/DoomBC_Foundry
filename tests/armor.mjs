@@ -75,4 +75,13 @@ const terminator = item("Imported Terminator Armour", {
 assert.equal(getArmorProfile(terminator).equipped, false);
 assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 12);
 await assert.rejects(setArmorProfile(terminator, { points, equipped: true, properties: [] }), /CannotWear/);
+const naturalArmor = item("Divine Plate", { naturalArmour: true, armorPoints: { torso: 10 } });
+actor.items.push(trait("fleshmetalBody", 0), trait("machine", 14));
+assert.equal(getArmorProfile(spare).equipped, false);
+assert.equal(getArmorProfile(warpforged).equipped, false);
+assert.equal(getArmorProfile(naturalArmor).equipped, true);
+const fleshmetalProtection = resolveHitProtection(actor, { location: "torso" });
+assert.deepEqual([fleshmetalProtection.worn, fleshmetalProtection.innate], [0, 14]);
+await assert.rejects(setArmorProfile(spare, { points, equipped: true, properties: [] }), /CannotWear/);
+assert.equal((await setArmorProfile(warpforged, getArmorProfile(warpforged))).equipped, false);
 console.log("Armor profiles, layers, traits, Pen, precise locations, material properties and breach thresholds passed");

@@ -1,8 +1,8 @@
 import { getCharacteristicValue } from "../character/talent-prerequisites.js";
 import { getSpaceMarineFlag } from "../character/space-marine.js";
-import { getRatedTrait, hasTrait } from "../character/traits.js";
+import { getRatedTrait } from "../character/traits.js";
 import { hasBrokenChains } from "../character/psy-rating.js";
-import { isTerminatorArmourBlocked } from "../character/elite-equipment.js";
+import { hasFleshmetalBody, isTerminatorArmourBlocked } from "../character/elite-equipment.js";
 import { armorPresets, warpforgedArmorAP } from "../data/combat-armor-presets.js";
 import { getCoverArmor } from "./cover.js";
 import { damageTypes } from "./damage-profile.js";
@@ -14,16 +14,21 @@ const slotOrder = ["head", "body", "arms", "legs"];
 const fail = key => { throw new Error(game.i18n.localize(`DOOMBC.Armor.${key}`)); };
 const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
 
+function cannotWearArmor(item, natural) {
+  return isTerminatorArmourBlocked(item) || Boolean(item.actor && !natural && hasFleshmetalBody(item.actor));
+}
+
 export function getArmorProfile(item) {
   const equipment = item.getFlag("doombc", "equipment") ?? {};
   const name = String(item.name ?? "").trim().toLowerCase().replace(/armor/g, "armour");
   const preset = Object.hasOwn(armorPresets, name) ? armorPresets[name] : null;
   const points = equipment.armorPoints ?? Object.fromEntries(slotOrder.map((slot, index) => [slot, preset?.[0][index] ?? 0]));
   const properties = equipment.armorProperties ?? preset?.[1] ?? [];
-  const locked = equipment.fused === true || equipment.naturalArmour === true;
+  const natural = equipment.naturalArmour === true;
+  const locked = equipment.fused === true || natural;
   const equipped = locked || (equipment.equipped ?? (item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor"));
   const fixedAP = equipment.warpforged === true ? warpforgedArmorAP : null;
-  return { equipped: equipped === true && !isTerminatorArmourBlocked(item), locked, natural: equipment.naturalArmour === true,
+  return { equipped: equipped === true && !cannotWearArmor(item, natural), locked, natural,
     ...(fixedAP !== null && { fixedAP }),
     quality: equipment.quality ?? "common", properties: armorProperties.filter(property => properties.includes?.(property)),
     points: Object.fromEntries(hitLocations.map(location => {
@@ -38,13 +43,12 @@ export async function setArmorProfile(item, { points, equipped, properties } = {
       !Array.isArray(properties) || properties.some(property => !armorProperties.includes(property)) ||
       (properties.includes("hard") && properties.includes("soft"))) fail("InvalidProfile");
   const current = getArmorProfile(item);
-  if (current.locked && !equipped) fail("Locked");
+  if (current.locked && current.equipped && !equipped) fail("Locked");
   if (current.fixedAP !== undefined && hitLocations.some(location => points[location] !== current.fixedAP)) {
     fail("WarpforgedAP");
   }
-  if (equipped && isTerminatorArmourBlocked(item)) fail("CannotWear");
-  if (equipped && !current.equipped && item.actor && (hasTrait(item.actor, "fleshmetalBody") ||
-      (properties.includes("hard") && hasBrokenChains(item.actor)))) fail("CannotWear");
+  if (equipped && (cannotWearArmor(item, current.natural) ||
+      (!current.equipped && item.actor && properties.includes("hard") && hasBrokenChains(item.actor)))) fail("CannotWear");
   if (equipped && properties.includes("hard") && Array.from(item.actor?.items ?? []).some(other => {
     if (other === item || other.type !== "armor") return false;
     const profile = getArmorProfile(other);

@@ -7,7 +7,7 @@ import {
 import { coreGear, marineArmor, marineWeapons } from "../data/core-starting-equipment.js";
 import { warpforgedArmorAP } from "../data/combat-armor-presets.js";
 import { hitLocations } from "../combat/hit-locations.js";
-import { applyWarpTalonSuit, getWarpTalonSuitItems, hasWarpTalonSuit, warpTalonSuitEquipment } from "./elite-equipment.js";
+import { applyWarpTalonSuit, getWarpTalonSuitItems, hasFleshmetalBody, hasWarpTalonSuit, warpTalonSuitEquipment } from "./elite-equipment.js";
 import { withAdvancementUpdate } from "./advancement-update.js";
 import { getStartingResourceDetails, isCreatingCharacter, startingResourceUpdate } from "./starting-resources.js";
 
@@ -470,7 +470,7 @@ export async function planStartingEquipment(actor, selection = {}) {
   if (powerArmor && hasWarpforgedPlate(actor)) {
     powerArmor.flags.doombc.equipment = warpforgedEquipment(getEquipment(powerArmor));
   }
-  if (hasWarpTalonSuit(actor)) {
+  if (hasWarpTalonSuit(actor) && !hasFleshmetalBody(actor)) {
     for (const item of getWarpTalonSuitItems([...items.values()])) {
       item.flags.doombc.equipment = warpTalonSuitEquipment(getEquipment(item));
     }

@@ -632,6 +632,16 @@ for (const id of ["talon-armour", "talon-pack"]) {
 }
 assert.equal(talon.items.filter(item => item.type === "armor").length, 1);
 
+const stowedTalon = warpTalonCandidate("complete");
+stowedTalon.items.push({ type: "armor", id: "stowed-armour", flags: { doombc: {
+  startingEquipmentSlot: "powerArmor", equipment: { equipped: false }
+} } }, { type: "gear", id: "stowed-pack", flags: { doombc: { equipment: { jumpPack: true, equipped: false } } } });
+await buy(stowedTalon, "warpTalon");
+for (const item of stowedTalon.items.filter(item => item.id?.startsWith("stowed-"))) {
+  assert.equal(item.flags.doombc.equipment.equipped, false);
+  assert.equal(item.flags.doombc.equipment.fused, undefined);
+}
+
 const startingTalon = warpTalonCandidate("equipment");
 startingTalon.system.creation.completed.abilities = true;
 startingTalon.items.push(getCoreProfile("archetype", "raptor"));
@@ -643,6 +653,14 @@ await assert.rejects(planStartingEquipment(startingTalon, { ...talonGear, exchan
 await confirmStartingEquipment(startingTalon, talonGear);
 assert.ok(startingTalon.items.find(item => item.flags?.doombc?.startingEquipmentSlot === "powerArmor").flags.doombc.equipment.fused);
 assert.ok(startingTalon.items.find(item => item.flags?.doombc?.equipment?.jumpPack).flags.doombc.equipment.fused);
+
+const fleshmetalTalon = warpTalonCandidate("equipment");
+fleshmetalTalon.system.creation.completed.abilities = true;
+fleshmetalTalon.items.push(getCoreProfile("archetype", "raptor"), trait("fleshmetalBody"));
+await buy(fleshmetalTalon, "warpTalon");
+await confirmStartingEquipment(fleshmetalTalon, talonGear);
+assert.ok(fleshmetalTalon.items.some(item => item.flags?.doombc?.equipment?.jumpPack));
+assert.ok(!fleshmetalTalon.items.some(item => item.flags?.doombc?.equipment?.warpTalonFused));
 
 const obliterator = cultCharacter("undivided");
 obliterator.items.push(skill("techUse", 10));

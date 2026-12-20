@@ -52,7 +52,8 @@ export async function openArmorProfile(actor) {
       { action: "save", label: game.i18n.localize("Save"), default: true, callback: (_event, button) => {
         const data = new FormData(button.form);
         const item = items.find(armor => armor.id === data.get("armor"));
-        return { item, equipped: getArmorProfile(item).locked || data.has("equipped"),
+        const profile = getArmorProfile(item);
+        return { item, equipped: profile.locked ? profile.equipped : data.has("equipped"),
           points: Object.fromEntries(hitLocations.map(id => [id, Number(data.get(id))])), properties: data.getAll("property") };
       } },
       { action: "cancel", label: game.i18n.localize("Cancel") }

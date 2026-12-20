@@ -1,4 +1,5 @@
 import { hasBrokenChains } from "./psy-rating.js";
+import { hasTrait } from "./traits.js";
 
 function equipmentKind(item) {
   const data = item.flags?.doombc?.equipment;
@@ -22,8 +23,8 @@ export function hasWarpTalonSuit(actor) {
   return actor.items?.some(item => item.type === "trait" && item.flags?.doombc?.traitKey === "warpTalonSuit") ?? false;
 }
 
-function hasFleshmetalBody(actor) {
-  return actor.items?.some(item => item.type === "trait" && item.flags?.doombc?.traitKey === "fleshmetalBody") ?? false;
+export function hasFleshmetalBody(actor) {
+  return hasTrait(actor, "fleshmetalBody", ["fleshmetal body", "тело из плотеметалла"]);
 }
 
 function isJumpPack(item) {
@@ -37,9 +38,9 @@ export function getWarpTalonSuitItems(items) {
   const armor = items.filter(item => item.type === "armor" && !equipment(item)?.naturalArmour);
   const pack = items.filter(isJumpPack);
   const wornArmor = armor.find(item => equipment(item)?.fused) ?? armor.find(item => equipment(item)?.equipped) ??
-    armor.find(item => item.flags?.doombc?.startingEquipmentSlot === "powerArmor");
+    armor.find(item => item.flags?.doombc?.startingEquipmentSlot === "powerArmor" && equipment(item)?.equipped !== false);
   const wornPack = pack.find(item => equipment(item)?.fused) ?? pack.find(item => equipment(item)?.equipped) ??
-    (pack.length === 1 ? pack[0] : null);
+    (pack.length === 1 && equipment(pack[0])?.equipped !== false ? pack[0] : null);
   return [wornArmor, wornPack].filter(Boolean);
 }
 
