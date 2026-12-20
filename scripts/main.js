@@ -33,6 +33,7 @@ import {
   planStartingEquipment,
   confirmStartingEquipment
 } from "./character/starting-equipment.js";
+import { openStartingEquipment, registerStartingEquipmentMenu } from "./character/starting-equipment-ui.js";
 
 import {
   getAdvancementRelation,
@@ -192,6 +193,7 @@ Hooks.once("init", () => {
   registerPostureTrackerHooks();
   registerGrappleHooks();
   registerCombatStatuses();
+  registerStartingEquipmentMenu();
 
   CONFIG.Actor.dataModels.character =
     DoomBCCharacterData;
@@ -348,6 +350,7 @@ Hooks.once("init", () => {
       getStartingEquipment,
       planStartingEquipment,
       confirmStartingEquipment,
+      openStartingEquipment,
 
       getAdvancementRelation,
       getAdvancementCost,

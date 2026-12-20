@@ -101,6 +101,7 @@ export function getStartingEquipment(actor) {
     budget: Math.max(0, Math.floor(infamy / 10)) + (racialToolKits[raceKey]?.extraPoints ?? 0),
     grants,
     humanGear: tools,
+    ...(toolKit && { raceGear: { key: toolKit.selection, qualities: [...toolKit.qualities], suggestions: tools } }),
     ...(raceKey === "ogryn" && { ogrynFitted: true }),
     ...(replicant && { fitLegionArmour: true }),
     ...(toolKit && toolKit.selection !== "humanGear" && {

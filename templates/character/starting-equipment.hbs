@@ -1,0 +1,159 @@
+{{#*inline "equipmentRow"}}
+  <div class="equipment-row" data-row>
+    <label class="equipment-item">
+      <span>{{#if qualityLabel}}{{qualityLabel}}{{else}}{{localize "DOOMBC.StartingEquipment.Item"}}{{/if}}</span>
+      <input type="text" list="{{listId}}" data-field="uuid" autocomplete="off"
+             placeholder="{{localize 'DOOMBC.StartingEquipment.ItemHint'}}">
+    </label>
+    {{#if quality}}<input type="hidden" data-field="quality" value="{{quality}}">{{/if}}
+    {{#if qualityOptions}}
+      <label>
+        <span>{{localize "DOOMBC.StartingEquipment.Quality"}}</span>
+        <select data-field="quality">
+          <option value="">{{localize "DOOMBC.StartingEquipment.Automatic"}}</option>
+          {{#each qualityOptions}}<option value="{{value}}">{{label}}</option>{{/each}}
+        </select>
+      </label>
+    {{/if}}
+    {{#if quantity}}
+      <label>
+        <span>{{localize "DOOMBC.StartingEquipment.Quantity"}}</span>
+        <input type="number" min="1" step="1" value="1" data-field="quantity">
+      </label>
+    {{/if}}
+    {{#if topic}}
+      <label class="equipment-item">
+        <span>{{localize "DOOMBC.StartingEquipment.Topic"}}</span>
+        <input type="text" data-field="topic">
+      </label>
+    {{/if}}
+    {{#if repeat}}{{> removeRow}}{{/if}}
+  </div>
+{{/inline}}
+{{#*inline "removeRow"}}
+  <button type="button" class="icon fa-solid fa-trash" data-action="removeRow"
+          aria-label="{{localize 'DOOMBC.StartingEquipment.Remove'}}"
+          title="{{localize 'DOOMBC.StartingEquipment.Remove'}}"></button>
+{{/inline}}
+{{#*inline "equipmentGroup"}}
+  <fieldset data-items="{{key}}">
+    <legend>{{label}}</legend>
+    {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
+    <datalist id="{{listId}}">
+      {{#each suggestions}}<option value="{{value}}" label="{{label}}"></option>{{/each}}
+    </datalist>
+    <div data-rows>
+      {{#each initialRows}}
+        {{> equipmentRow listId=../listId quantity=../quantity topic=../topic repeat=../repeat qualityOptions=../qualityOptions}}
+      {{/each}}
+    </div>
+    {{#if repeat}}
+      <template>{{> equipmentRow}}</template>
+      {{> addRow}}
+    {{/if}}
+  </fieldset>
+{{/inline}}
+{{#*inline "addRow"}}
+  <button type="button" data-action="addRow"><i class="fa-solid fa-plus" aria-hidden="true"></i>
+    {{localize "DOOMBC.StartingEquipment.Add"}}
+  </button>
+{{/inline}}
+{{#*inline "namedChoice"}}
+  <label class="equipment-choice">
+    <span>{{label}}</span>
+    <select data-selection="{{key}}">
+      <option value="">{{localize "DOOMBC.StartingEquipment.Choose"}}</option>
+      {{#each options}}<option value="{{value}}">{{label}}</option>{{/each}}
+    </select>
+  </label>
+{{/inline}}
+<div class="equipment-content">
+  {{#unless savedPlan}}
+    <section data-kit>
+      <p>{{localize "DOOMBC.StartingEquipment.Budget" budget=budget}}</p>
+      {{#if raceGear}}{{> equipmentGroup raceGear}}{{/if}}
+      {{#if marine}}
+        <fieldset>
+          <legend>{{localize "DOOMBC.StartingEquipment.RaceGear"}}</legend>
+          {{#each marine}}{{> namedChoice}}{{/each}}
+        </fieldset>
+      {{/if}}
+      {{#if archetype}}
+        <fieldset data-archetype>
+          <legend>{{localize "DOOMBC.StartingEquipment.ArchetypeGear"}}</legend>
+          {{#each archetype}}
+            {{#if options}}{{> namedChoice}}{{else}}{{> equipmentGroup}}{{/if}}
+          {{/each}}
+        </fieldset>
+      {{/if}}
+      {{> equipmentGroup purchases}}
+      <footer><button type="button" data-action="reviewKit">{{localize "DOOMBC.StartingEquipment.Review"}}</button></footer>
+    </section>
+    <section data-review hidden>
+      <details>
+        <summary>{{localize "DOOMBC.StartingEquipment.Adjustments"}}</summary>
+        <datalist id="{{modificationsListId}}">
+          {{#each modifications}}<option value="{{value}}" label="{{label}}"></option>{{/each}}
+        </datalist>
+        {{#each adjustments}}
+          <fieldset data-adjustment="{{key}}">
+            <legend>{{label}}</legend>
+            <div data-rows></div>
+            <template>
+              <div class="equipment-row" data-row>
+                <label class="equipment-item">
+                  <span>{{localize "DOOMBC.StartingEquipment.Target"}}</span>
+                  <select data-field="target">
+                    <option value="">{{localize "DOOMBC.StartingEquipment.Choose"}}</option>
+                  </select>
+                </label>
+                {{#if steps}}
+                  <label>
+                    <span>{{localize "DOOMBC.StartingEquipment.Steps"}}</span>
+                    <input type="number" min="1" max="3" step="1" value="1" data-field="steps">
+                  </label>
+                {{/if}}
+                {{#if forms}}
+                  <label>
+                    <span>{{localize "DOOMBC.StartingEquipment.Form"}}</span>
+                    <select data-field="form">
+                      {{#each ../forms}}<option value="{{value}}">{{label}}</option>{{/each}}
+                    </select>
+                  </label>
+                {{/if}}
+                {{#if modifications}}
+                  {{#each ../modificationFields}}
+                    <label class="equipment-item">
+                      <span>{{label}}</span>
+                      <input type="text" list="{{../../modificationsListId}}" data-field="{{key}}"
+                             autocomplete="off" placeholder="{{localize 'DOOMBC.StartingEquipment.ItemHint'}}">
+                    </label>
+                  {{/each}}
+                {{/if}}
+                {{> removeRow}}
+              </div>
+            </template>
+            {{> addRow}}
+          </fieldset>
+        {{/each}}
+      </details>
+      <footer>
+        <button type="button" data-action="editKit">{{localize "DOOMBC.StartingEquipment.EditKit"}}</button>
+        <button type="button" data-action="preview">{{localize "DOOMBC.StartingEquipment.Recalculate"}}</button>
+      </footer>
+      {{> equipmentPlan}}
+    </section>
+  {{else}}
+    <p>{{localize "DOOMBC.StartingEquipment.Resume"}}</p>
+    {{> equipmentPlan}}
+  {{/unless}}
+  <p class="equipment-error" data-error role="alert"></p>
+</div>
+{{#*inline "equipmentPlan"}}
+  <section data-plan hidden>
+    <h3>{{localize "DOOMBC.StartingEquipment.Plan"}}</h3>
+    <p data-total aria-live="polite"></p>
+    <ul></ul>
+    <footer><button type="button" data-action="issue" disabled>{{localize "DOOMBC.StartingEquipment.Issue"}}</button></footer>
+  </section>
+{{/inline}}

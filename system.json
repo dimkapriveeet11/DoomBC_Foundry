@@ -22,7 +22,7 @@
     "scripts/main.js"
   ],
 
-  "styles": ["styles/test-card.css", "styles/combat-actions.css"],
+  "styles": ["styles/test-card.css", "styles/combat-actions.css", "styles/starting-equipment.css"],
 
   "languages": [
     {
