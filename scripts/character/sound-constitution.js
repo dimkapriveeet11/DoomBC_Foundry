@@ -1,6 +1,12 @@
 import { getSpaceMarineFlag } from "./space-marine.js";
+import { getCharacteristicValue } from "./talent-prerequisites.js";
+import { countTalentAdvances } from "./talent-advances.js";
 
-// Core p. 67. Wound effects are deliberately separate from purchasing.
+// Core, p. 67.
+export function getSoundConstitutionPrice(actor) {
+  return actor.system.patronage === "nurgle" ? 70 : 100;
+}
+
 export function getSoundConstitutionDetails(actor) {
   const races = actor.items.filter(item => item.type === "race");
   if (races.length !== 1) {
@@ -20,13 +26,13 @@ export function getSoundConstitutionDetails(actor) {
     throw new Error("DoomBC | Некорректная Стойкость для Sound Constitution.");
   }
   const toughness = values.reduce((total, value) => total + value, 0);
-  const limit = Math.max(0, Math.floor(toughness / 10)) + (isSpaceMarine ? 0 : 2);
-  const itemCount = actor.items.filter(item =>
-    item.type === "talent" && item.system.key === "soundConstitution").length;
-  const purchaseCount = (actor.system.experience.purchases ?? []).filter(row =>
-    row.type === "talent" && row.key === "soundConstitution").length;
-  // Deleting an Item does not erase spent advances; imported Items also count.
-  const purchased = Math.max(itemCount, purchaseCount);
+  let limit = Math.max(0, Math.floor(toughness / 10)) + (isSpaceMarine ? 0 : 2);
+  if (actor.items.some(item => item.type === "talent" && item.system.key === "steelRatio")) {
+    const intelligence = getCharacteristicValue(actor, "intelligence");
+    if (!Number.isFinite(intelligence)) throw new Error("DoomBC | Не определён Интеллект для Steel Ratio.");
+    limit += Math.max(0, Math.floor(intelligence / 10));
+  }
+  const purchased = countTalentAdvances(actor, "soundConstitution");
   return {
     characterPatronage: actor.system.patronage,
     advancementPatronage: "undivided",
@@ -34,7 +40,7 @@ export function getSoundConstitutionDetails(actor) {
     relationName: "Особое",
     type: "talent",
     level: 0,
-    cost: actor.system.patronage === "nurgle" ? 70 : 100,
+    cost: getSoundConstitutionPrice(actor),
     toughness,
     isSpaceMarine,
     limit,

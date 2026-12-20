@@ -1,0 +1,10 @@
+<p>{{localize "DOOMBC.HitLocation.EvasionInstruction" count=count}}</p>
+<fieldset>
+  {{#each impacts}}
+  <div class="form-group">
+    <label>
+      <input type="checkbox" name="avoidedImpact" value="{{index}}" {{checked selected}}> {{label}}
+    </label>
+  </div>
+  {{/each}}
+</fieldset>

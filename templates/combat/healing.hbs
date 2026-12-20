@@ -1,0 +1,32 @@
+{{#if recovery}}
+<fieldset>
+  <legend>{{localize "DOOMBC.Healing.Recovery"}}</legend>
+  <p>{{wounds.value}} / {{wounds.max}} · {{injury}}</p>
+  <div class="form-group">
+    <label for="doombc-recovery-mode">{{localize "DOOMBC.Healing.Mode"}}</label>
+    <select name="mode" id="doombc-recovery-mode">
+      {{#each modes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+    </select>
+  </div>
+  <p>{{localize "DOOMBC.Healing.RecoveryInterval" mode=effectiveMode hours=hours}}</p>
+  {{#if care}}
+    <label><input type="checkbox" name="endCare"> {{localize "DOOMBC.Healing.EndCare"}}</label>
+  {{/if}}
+</fieldset>
+{{/if}}
+{{#if patients.length}}
+<fieldset>
+  <legend>{{localize "DOOMBC.Healing.Treatment"}}</legend>
+  {{#if combatant}}<p>{{localize "DOOMBC.Healing.CombatDuration"}}</p>{{/if}}
+  <div class="form-group">
+    <label for="doombc-treatment-patient">{{localize "DOOMBC.Healing.Patient"}}</label>
+    <select id="doombc-treatment-patient" name="patient">
+      {{#each patients}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-treatment-modifier">{{localize "DOOMBC.Healing.Modifier"}}</label>
+    <input id="doombc-treatment-modifier" name="modifier" type="number" step="1" value="0">
+  </div>
+</fieldset>
+{{/if}}

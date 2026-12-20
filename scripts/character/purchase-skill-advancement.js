@@ -1,8 +1,10 @@
 import { logger } from "../core/logger.js";
 
 import {
+  assertAdvancementReady,
   getAdvancementCostDetails
 } from "./advancement-costs.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
 
 import {
   getSkillDefinition,
@@ -34,13 +36,7 @@ function validateActor(actor) {
     );
   }
 
-  if (
-    !actor.system.creation.completed.patronage
-  ) {
-    throw new Error(
-      "DoomBC | Сначала необходимо завершить выбор Покровительства."
-    );
-  }
+  assertAdvancementReady(actor);
 }
 
 function normalizeSpecialization(
@@ -116,7 +112,10 @@ export async function purchaseSkillAdvancement(
   specialization = ""
 ) {
   validateActor(actor);
+  return withAdvancementUpdate(actor, () => performSkillPurchase(actor, skillKey, specialization));
+}
 
+async function performSkillPurchase(actor, skillKey, specialization) {
   const key =
     String(skillKey ?? "").trim();
 
@@ -158,6 +157,10 @@ export async function purchaseSkillAdvancement(
       key,
       spec
     );
+
+  if (!existing && definition.requiresGrant) {
+    throw new Error(`DoomBC | Навык «${definition.name}» доступен для продвижения после выдачи архетипом.`);
+  }
 
   let nextLevel;
 
@@ -204,7 +207,9 @@ export async function purchaseSkillAdvancement(
       actor,
       "skill",
       nextLevel,
-      advancementPatronage
+      advancementPatronage,
+      key,
+      spec
     );
 
   const cost =

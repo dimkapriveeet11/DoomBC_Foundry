@@ -1,0 +1,7 @@
+<p data-doombc-primary-hits></p>
+{{#each targets}}
+<div class="form-group">
+  <label for="doombc-burst-{{id}}">{{name}}</label>
+  <input id="doombc-burst-{{id}}" data-doombc-burst-target name="{{id}}" type="number" min="0" max="{{../maximum}}" step="1" value="0" required>
+</div>
+{{/each}}

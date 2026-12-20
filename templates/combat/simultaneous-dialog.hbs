@@ -1,0 +1,17 @@
+<div class="form-group">
+  <label for="doombc-simultaneous-responder">{{localize "DOOMBC.CombatActions.SimultaneousResponderLabel"}}</label>
+  <select id="doombc-simultaneous-responder" name="respondingId">
+    {{#each candidates}}
+      <option value="{{id}}">{{name}}</option>
+    {{/each}}
+  </select>
+</div>
+<label class="checkbox">
+  <input type="checkbox" name="usesDelay">
+  {{localize "DOOMBC.CombatActions.SimultaneousUsesDelay"}}
+</label>
+<p class="hint" data-doombc-priority></p>
+<div class="form-group doombc-simultaneous-tie" hidden>
+  <label for="doombc-simultaneous-first">{{localize "DOOMBC.CombatActions.SimultaneousFirst"}}</label>
+  <select id="doombc-simultaneous-first" name="tieFirstId" required disabled></select>
+</div>

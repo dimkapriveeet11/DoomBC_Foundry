@@ -290,6 +290,11 @@ export function getPatronageStereotypes(
   );
 }
 
+export function hasNobleEugenics(actor, key) {
+  return actor.items?.some(item => item.type === "trait" && item.flags?.doombc?.traitKey === "nobleEugenics" &&
+    item.flags.doombc.traitSpecialization === key) ?? false;
+}
+
 export function getCharacteristicRelation(
   actor,
   characteristic
@@ -312,9 +317,8 @@ export function getCharacteristicRelation(
     );
   }
 
-  if (patronage === "undivided") {
-    return "neutral";
-  }
+  const nobleEugenics = hasNobleEugenics(actor, key);
+  if (patronage === "undivided") return nobleEugenics ? "allied" : "neutral";
 
   const stereotype =
     getPatronageStereotype(
@@ -335,9 +339,7 @@ export function getCharacteristicRelation(
     );
   }
 
-  if (
-    stereotype.alliedCharacteristic === key
-  ) {
+  if (nobleEugenics || stereotype.alliedCharacteristic === key) {
     return "allied";
   }
 

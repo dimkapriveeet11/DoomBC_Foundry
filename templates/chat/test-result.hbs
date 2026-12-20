@@ -1,0 +1,43 @@
+<section class="doombc-test-card doombc-test-card--{{tone}}" data-test-kind="{{kind}}">
+  <header class="doombc-test-card__header">
+    <h3>{{title}}</h3>
+    {{#if name}}<p class="doombc-test-card__subject">{{name}}</p>{{/if}}
+    <p class="doombc-test-card__outcome">{{outcome}}</p>
+  </header>
+  {{#if metrics}}
+  <dl class="doombc-test-card__metrics">
+    {{#each metrics}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+  </dl>
+  {{/if}}
+  {{#if locationSummary}}<p class="doombc-test-card__note" data-doombc-hit-summary>{{locationSummary}}</p>{{/if}}
+  {{#if note}}<p class="doombc-test-card__note">{{note}}</p>{{/if}}
+  {{#if components}}
+  <details class="doombc-test-card__details">
+    <summary>{{localize "DOOMBC.TestCard.Components"}}</summary>
+    <dl class="doombc-test-card__rows">
+      {{#each components}}
+      <div {{#if limiting}}class="doombc-test-card__limiting"{{/if}}><dt>{{name}}</dt><dd>{{target}}</dd></div>
+      {{/each}}
+    </dl>
+  </details>
+  {{/if}}
+  {{#if breakdown}}
+  <details class="doombc-test-card__details">
+    <summary>{{localize "DOOMBC.TestCard.Breakdown"}}</summary>
+    <dl class="doombc-test-card__rows">
+      {{#each breakdown}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+    </dl>
+  </details>
+  {{/if}}
+  {{#each sections}}
+  <section class="doombc-test-card__section">
+    {{#if name}}<h4>{{name}}</h4>{{/if}}
+    <p class="doombc-test-card__part-outcome">{{#if title}}<strong>{{title}}</strong> · {{/if}}{{outcome}}</p>
+    {{#if metrics}}
+    <dl class="doombc-test-card__metrics">
+      {{#each metrics}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+    </dl>
+    {{/if}}
+  </section>
+  {{/each}}
+</section>

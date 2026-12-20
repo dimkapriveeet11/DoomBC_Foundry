@@ -1,0 +1,52 @@
+{{#if hands}}
+<div class="form-group">
+  <label for="doombc-grapple-hands">{{localize "DOOMBC.Grapple.Hands"}}</label>
+  <div class="form-fields"><input id="doombc-grapple-hands" name="hands" type="number" min="1" max="{{maximumHands}}" step="1" value="{{currentHands}}" required></div>
+</div>
+<div class="form-group">
+  <label><input type="checkbox" name="canCarry" {{checked canCarry}}> {{localize "DOOMBC.Grapple.CarryConfirmed"}}</label>
+</div>
+{{/if}}
+{{#if lock}}
+<div class="form-group">
+  <label><input name="damage" type="checkbox" checked> {{localize "DOOMBC.Grapple.ApplyDamage"}}</label>
+</div>
+<div class="form-group">
+  <label><input name="fatigue" type="checkbox" checked> {{localize "DOOMBC.Grapple.Fatigue"}}</label>
+</div>
+{{/if}}
+{{#if overpower}}
+<div class="form-group">
+  <label for="doombc-grapple-effect">{{localize "DOOMBC.Grapple.Effect"}}</label>
+  <div class="form-fields">
+    <select name="effect" id="doombc-grapple-effect">
+      <option value="prone">{{localize "DOOMBC.Grapple.Prone"}}</option>
+      <option value="move">{{localize "DOOMBC.Grapple.Move"}}</option>
+    </select>
+  </div>
+</div>
+{{/if}}
+{{#if throw}}
+<div class="form-group">
+  <label for="doombc-grapple-throw">{{localize "DOOMBC.Grapple.Effect"}}</label>
+  <div class="form-fields">
+    <select name="variant" id="doombc-grapple-throw">
+      <option value="light">{{localize "DOOMBC.Grapple.LightThrow"}}</option>
+      <option value="heavy">{{localize "DOOMBC.Grapple.HeavyThrow"}}</option>
+      <option value="maxLoad">{{localize "DOOMBC.Grapple.MaxLoadThrow"}}</option>
+      <option value="swing">{{localize "DOOMBC.Grapple.Swing"}}</option>
+    </select>
+  </div>
+</div>
+{{/if}}
+{{#if bite}}
+<div class="form-group">
+  <label for="doombc-grapple-bite">{{localize "DOOMBC.Grapple.BiteLocation"}}</label>
+  <div class="form-fields">
+    <select name="location" id="doombc-grapple-bite">
+      <option value="">{{localize "DOOMBC.Grapple.BiteTorso"}}</option>
+      {{#each locations}}<option value="{{id}}">{{label}}</option>{{/each}}
+    </select>
+  </div>
+</div>
+{{/if}}

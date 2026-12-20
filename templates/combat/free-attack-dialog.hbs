@@ -1,0 +1,61 @@
+{{#if targets}}
+<div class="form-group">
+  <label for="doombc-strike-target">{{localize "DOOMBC.Attack.Target"}}</label>
+  <select id="doombc-strike-target" name="target" required>
+    {{#each targets}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+    {{/each}}
+  </select>
+</div>
+{{/if}}
+{{#if manualDistance}}
+<div class="form-group">
+  <label for="doombc-strike-distance">{{localize "DOOMBC.CombatActions.ChargeManualDistance"}}</label>
+  <input id="doombc-strike-distance" name="distance" type="number" step="any" min="0" required>
+</div>
+{{/if}}
+<div class="form-group">
+  <label for="doombc-free-weapon">{{localize "DOOMBC.TestCard.ShotWeapon"}}</label>
+  <select id="doombc-free-weapon" name="weapon">
+    {{#each melee}}
+      <option value="melee:{{id}}">{{name}}</option>
+    {{/each}}
+    {{#each pistols}}
+      <option value="pistol:{{id}}">{{name}}</option>
+    {{/each}}
+    {{#if manualWeapon}}
+      <option value="manual:">{{localize "DOOMBC.Melee.ManualWeapon"}}</option>
+    {{/if}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-strike-maneuver">{{localize "DOOMBC.Maneuver.Label"}}</label>
+  <select id="doombc-strike-maneuver" name="maneuver">
+    {{#each maneuvers}}
+      <option value="{{id}}">{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-free-length">{{localize "DOOMBC.Melee.Length"}}</label>
+  <input id="doombc-free-length" name="length" type="number" step="1" min="0">
+</div>
+<div class="form-group">
+  <label for="doombc-free-modifier">{{localize "DOOMBC.Attack.Modifier"}}</label>
+  <input id="doombc-free-modifier" name="modifier" type="number" step="1" value="0">
+</div>
+<div class="form-group">
+  <label for="doombc-melee-location">{{localize "DOOMBC.WeaponType.Called"}}</label>
+  <select id="doombc-melee-location" name="location">
+    <option value="">{{localize "DOOMBC.WeaponType.Unselected"}}</option>
+    {{#each locations}}<option value="{{id}}">{{label}}</option>{{/each}}
+  </select>
+</div>
+<div class="form-group" hidden>
+  <label for="doombc-rapier-precision">{{localize "DOOMBC.WeaponType.RapierPrecision"}}</label>
+  <input id="doombc-rapier-precision" type="checkbox" name="rapierPrecision" disabled>
+</div>
+<div class="form-group" hidden>
+  <label for="doombc-target-against-wall">{{localize "DOOMBC.WeaponType.AgainstWall"}}</label>
+  <input id="doombc-target-against-wall" type="checkbox" name="targetAgainstWall" disabled>
+</div>

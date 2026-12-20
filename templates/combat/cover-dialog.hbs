@@ -1,0 +1,14 @@
+<div class="form-group">
+  <label for="doombc-cover-region">{{localize "DOOMBC.Cover.Region"}}</label>
+  <select id="doombc-cover-region" name="region">
+    {{#each covers}}
+      <option value="{{id}}">{{name}}</option>
+    {{/each}}
+  </select>
+</div>
+<fieldset class="doombc-combat-action-types">
+  <legend>{{localize "DOOMBC.Cover.ChooseLocations"}}</legend>
+  {{#each locations}}
+    <label class="checkbox"><input type="checkbox" name="location" value="{{id}}"> {{label}}</label>
+  {{/each}}
+</fieldset>

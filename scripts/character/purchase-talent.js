@@ -1,10 +1,20 @@
 import { getToleranceLimitDetails } from "./tolerance.js";
 import { getSoundConstitutionDetails } from "./sound-constitution.js";
+import { getSpaceMarineFlag } from "./space-marine.js";
+import { getMinionVariant } from "../data/minion-variants.js";
+import { getBeyondHumanCharacteristic } from "../data/general-talents.js";
+import { findKnownPsychicPower, findTrainedSkill } from "./talent-specializations.js";
+import { getSkillByDisplayName } from "../data/aptitudes.js";
+import { resolveSkillPatronage } from "../data/skill-catalog.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
 
 import { logger } from "../core/logger.js";
 
 import {
-  getAdvancementCostDetails
+  assertAdvancementReady,
+  getAdvancementCostDetails,
+  getAdvancementPricePatronage,
+  getCharacteristicTalentCostDetails
 } from "./advancement-costs.js";
 
 import {
@@ -17,7 +27,8 @@ import {
 } from "./purchase-characteristic-advancement.js";
 
 import {
-  assertTalentPrerequisites
+  assertTalentPrerequisites,
+  findOwnedMinion
 } from "./talent-prerequisites.js";
 
 function validateActor(actor) {
@@ -33,13 +44,7 @@ function validateActor(actor) {
     );
   }
 
-  if (
-    !actor.system.creation.completed.patronage
-  ) {
-    throw new Error(
-      "DoomBC | Сначала необходимо завершить выбор Покровительства."
-    );
-  }
+  assertAdvancementReady(actor);
 }
 
 function normalizeSpecialization(
@@ -50,9 +55,10 @@ function normalizeSpecialization(
   ).trim();
 }
 
-function validateSpecialization(
+export function validateTalentSpecialization(
   definition,
-  specialization
+  specialization,
+  { grant = false } = {}
 ) {
   if (["litanyOfCleaning", "armourTraining"].includes(definition.key)) {
     const exotic = /^exotic\s*\(([^()]*)\)$/i.exec(specialization);
@@ -73,6 +79,7 @@ function validateSpecialization(
     Array.from(
       definition.specializations ?? []
     );
+  if (grant) allowed.push(...(definition.grantSpecializations ?? []));
 
   if (allowed.length === 0) {
     if (specialization) {
@@ -135,7 +142,8 @@ function copyPurchase(
 function hasTalent(
   actor,
   talentKey,
-  specialization = ""
+  specialization = "",
+  singleSpecialization = false
 ) {
   const spec =
     normalizeSpecialization(
@@ -154,6 +162,11 @@ function hasTalent(
       return false;
     }
 
+    if (talentKey === "cannonFodder") {
+      return item.system.specialization === specialization;
+    }
+    if (singleSpecialization) return true;
+
     const itemSpec =
       String(
         item.system.specialization ?? ""
@@ -161,43 +174,79 @@ function hasTalent(
         .trim()
         .toLowerCase();
 
-    return itemSpec === spec;
+    return itemSpec === spec || (talentKey === "heightenedSenses" && itemSpec === "all" && spec !== "");
   });
+}
+
+function getPurchasableTalent(talentKey) {
+  const definition = getTalentDefinition(talentKey);
+  if (!definition) throw new Error(`DoomBC | Неизвестный Талант: ${talentKey}`);
+  if (definition.gmAward) {
+    throw new Error(`DoomBC | Талант "${definition.name}" выдаётся ГМ или Элитным Архетипом.`);
+  }
+  return definition;
 }
 
 // Use this talent-aware preview for special prices; generic Tier tables are unchanged.
 export function getTalentPurchaseDetails(actor, talentKey, options = {}) {
   validateActor(actor);
-  const definition = getTalentDefinition(talentKey);
-  if (!definition) throw new Error(`DoomBC | Неизвестный Талант: ${talentKey}`);
+  const definition = getPurchasableTalent(talentKey);
+  if (!["minionOfChaos", "mastery", "beyondHuman"].includes(definition.key)) {
+    return getTalentPrice(actor, definition, options);
+  }
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    throw new Error(`DoomBC | Укажите специализацию ${definition.name} в options.specialization.`);
+  }
+  const { specialization, ...purchaseOptions } = options;
+  const spec = validateTalentSpecialization(definition, normalizeSpecialization(specialization));
+  return getTalentPrice(actor, definition, purchaseOptions, spec);
+}
+
+function getTalentPrice(actor, definition, options, specialization = "") {
   if (!options || typeof options !== "object" || Array.isArray(options) ||
       Object.keys(options).some(key => key !== "hatredScope") ||
       (options.hatredScope !== undefined &&
         (definition.key !== "hatred" || !["broad", "narrow"].includes(options.hatredScope)))) {
     throw new Error("DoomBC | hatredScope: broad или narrow допустим только для Hatred.");
   }
-  const tier = definition.key === "hatred" && options.hatredScope === "narrow" ? 1 : definition.tier;
+  const tier = definition.key === "minionOfChaos" ? getMinionVariant(specialization).tier
+    : definition.key === "hatred" && options.hatredScope === "narrow" ? 1 : definition.tier;
   if (definition.key === "soundConstitution") return getSoundConstitutionDetails(actor);
-  const details = getAdvancementCostDetails(actor, "talent", tier, definition.patronage);
-  if (definition.key === "tolerance") return { ...details, ...getToleranceLimitDetails(actor) };
-  return details;
+  if (definition.key === "mastery" && !findTrainedSkill(actor, specialization)) {
+    throw new Error("DoomBC | Для Mastery выберите приобретённый Навык.");
+  }
+  const details = getTalentAdvancementCostDetails(actor, definition, tier, specialization);
+  return definition.key === "tolerance" ? { ...details, ...getToleranceLimitDetails(actor) } : details;
 }
 
-// Prevent overlapping purchases on the same local Actor from bypassing the cap
-// or overwriting XP/history. This is not a lock across different Foundry clients.
-const pendingPurchases = new WeakSet();
+export function getTalentAdvancementCostDetails(actor, definition, tier, specialization) {
+  if (definition.key === "beyondHuman") {
+    return getCharacteristicTalentCostDetails(actor, getBeyondHumanCharacteristic(specialization), tier);
+  }
+
+  let advancementPatronage = definition.patronage;
+  let pricePatronage = advancementPatronage;
+  if (definition.key === "mastery") {
+    const skill = getSkillByDisplayName(specialization);
+    if (!skill) throw new Error("DoomBC | Для Mastery укажите Навык и его специализацию.");
+    advancementPatronage = resolveSkillPatronage(skill.key, skill.specialization);
+    pricePatronage = getAdvancementPricePatronage(actor, "skill", skill.key, advancementPatronage, skill.specialization);
+  }
+  if (definition.alwaysAlliedForSpaceMarines) {
+    const races = actor.items.filter(item => item.type === "race");
+    if (races.length === 1 && getSpaceMarineFlag(races[0]) === true) {
+      pricePatronage = "alwaysAllied";
+    }
+  }
+  return {
+    ...getAdvancementCostDetails(actor, "talent", tier, pricePatronage, definition.key, specialization),
+    advancementPatronage
+  };
+}
 
 export async function purchaseTalent(actor, talentKey, specialization = "", options = {}) {
   validateActor(actor);
-  if (pendingPurchases.has(actor)) {
-    throw new Error("DoomBC | Дождитесь завершения предыдущей покупки Таланта.");
-  }
-  pendingPurchases.add(actor);
-  try {
-    return await performTalentPurchase(actor, talentKey, specialization, options);
-  } finally {
-    pendingPurchases.delete(actor);
-  }
+  return withAdvancementUpdate(actor, () => performTalentPurchase(actor, talentKey, specialization, options));
 }
 
 async function performTalentPurchase(
@@ -211,32 +260,31 @@ async function performTalentPurchase(
   const key =
     String(talentKey ?? "").trim();
 
-  const definition =
-    getTalentDefinition(key);
-
-  if (!definition) {
-    throw new Error(
-      `DoomBC | Неизвестный Талант: ${talentKey}`
-    );
-  }
+  const definition = getPurchasableTalent(key);
 
   const requestedSpec =
     normalizeSpecialization(
       specialization
     );
 
-  const spec =
-    validateSpecialization(
+  let spec =
+    validateTalentSpecialization(
       definition,
       requestedSpec
     );
+  if (key === "mastery") {
+    spec = findTrainedSkill(actor, spec)?.name ?? spec;
+  } else if (definition.requirements?.some(requirement => requirement.type === "psychicPower")) {
+    spec = findKnownPsychicPower(actor, spec)?.name ?? spec;
+  }
 
   if (
     !definition.repeatable &&
     hasTalent(
       actor,
       key,
-      spec
+      spec,
+      definition.singleSpecialization
     )
   ) {
     throw new Error(
@@ -250,10 +298,13 @@ async function performTalentPurchase(
   const prerequisiteResult =
     assertTalentPrerequisites(
       actor,
-      key
+      key,
+      spec
     );
 
-  const details = getTalentPurchaseDetails(actor, key, options);
+  const minionVariant = key === "minionOfChaos" ? getMinionVariant(spec) : null;
+  const requirements = minionVariant?.requirements ?? definition.requirements ?? [];
+  const details = getTalentPrice(actor, definition, options, spec);
   const tier = details.level;
   if (key === "hatred" && tier === 1 && definition.specializations.includes(spec)) {
     throw new Error("DoomBC | Для Hatred первого уровня выберите более узкую специализацию.");
@@ -295,16 +346,17 @@ async function performTalentPurchase(
     key: purchaseKey,
     level: tier,
     advancementPatronage:
-      definition.patronage,
+      details.advancementPatronage,
     relation:
       details.relation,
     cost
   });
 
+  const minionTarget = key === "cannonFodder" ? findOwnedMinion(actor, spec) : null;
   const displayName =
     getTalentDisplayName(
       key,
-      spec
+      minionTarget?.name ?? spec
     );
 
   const [talent] =
@@ -325,13 +377,14 @@ async function performTalentPurchase(
             tier,
 
             patronage:
-              definition.patronage,
+              details.advancementPatronage,
 
             prerequisites:
-              definition.prerequisites,
+              minionVariant
+                ? prerequisiteResult.requirements.slice(0, requirements.length).map(result => result.label).join(", ")
+                : definition.prerequisites,
 
-            requirements:
-              definition.requirements ?? [],
+            requirements,
 
             specialization:
               spec,
@@ -368,7 +421,7 @@ async function performTalentPurchase(
     specialization: spec,
     tier,
     patronage:
-      definition.patronage,
+      details.advancementPatronage,
     relation:
       details.relation,
     cost,

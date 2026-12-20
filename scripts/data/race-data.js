@@ -1,3 +1,6 @@
+import { startingAbilitiesField } from "./starting-ability-fields.js";
+import { startingEquipmentField } from "./starting-equipment-fields.js";
+
 const {
   BooleanField,
   NumberField,
@@ -19,6 +22,11 @@ export class DoomBCRaceData
 
   static defineSchema() {
     return {
+      useCoreStartingAbilities: new BooleanField({ required: true, nullable: false, initial: true }),
+      startingAbilities: startingAbilitiesField(),
+      useCoreStartingEquipment: new BooleanField({ required: true, nullable: false, initial: true }),
+      startingEquipment: startingEquipmentField(),
+      woundsBonus: new NumberField({ required: true, nullable: false, integer: true, initial: 0 }),
       // Optional identity for custom or renamed Human race Items.
       isHuman: new BooleanField({ required: true, nullable: true, initial: null }),
 

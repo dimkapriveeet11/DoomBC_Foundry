@@ -1,0 +1,16 @@
+<div class="form-group">
+  <label for="doombc-deep-contact-subject">{{localize "DOOMBC.DeepContact.Subject"}}</label>
+  <select id="doombc-deep-contact-subject" name="subject">
+    {{#each subjects}}
+      <option value="{{id}}">{{name}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-deep-contact-kind">{{localize "DOOMBC.DeepContact.Kind"}}</label>
+  <select id="doombc-deep-contact-kind" name="kind">
+    {{#each kinds}}
+      <option value="{{id}}">{{label}}</option>
+    {{/each}}
+  </select>
+</div>

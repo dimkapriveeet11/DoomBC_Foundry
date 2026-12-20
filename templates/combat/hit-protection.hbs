@@ -1,0 +1,26 @@
+<div class="form-group">
+  <label for="doombc-protection-impact">{{localize "DOOMBC.TestCard.AttackLocation"}}</label>
+  <select id="doombc-protection-impact" name="impact">
+    {{#each impacts}}<option value="{{index}}">{{label}}</option>{{/each}}
+  </select>
+</div>
+{{{penetrationFields}}}
+<div class="form-group">
+  <label for="doombc-protection-cover">{{localize "DOOMBC.Armor.CoverOverride"}}</label>
+  <input id="doombc-protection-cover" name="cover" type="number" min="0" step="1">
+</div>
+<div class="form-group">
+  <label for="doombc-protection-blast">{{localize "DOOMBC.Armor.Blast"}}</label>
+  <select id="doombc-protection-blast" name="blast">
+    <option value="">{{localize "DOOMBC.Armor.BlastFromAttack"}}</option>
+    <option value="standard">{{localize "DOOMBC.Armor.BlastStandard"}}</option>
+    <option value="explosive">{{localize "DOOMBC.Armor.BlastExplosive"}}</option>
+    <option value="fragmentation">{{localize "DOOMBC.Armor.BlastFragmentation"}}</option>
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-protection-damage">{{localize "DOOMBC.Armor.RawDamage"}}</label>
+  <input id="doombc-protection-damage" name="rawDamage" type="number" min="0" step="1">
+</div>
+<p data-doombc-protection-preview aria-live="polite"></p>
+<p data-doombc-protection-damage aria-live="polite"></p>

@@ -1,0 +1,12 @@
+{{#each lines}}<p>{{this}}</p>{{/each}}
+{{#if choices.length}}
+  <div class="form-group">
+    <label for="doombc-death-method">{{localize "DOOMBC.Death.Decision"}}</label>
+    <select name="method" id="doombc-death-method">
+      {{#each choices}}<option value="{{id}}">{{label}}</option>{{/each}}
+    </select>
+  </div>
+  {{#if canAppeal}}
+    <label data-death-ally hidden><input type="checkbox" name="allyCanRevive"> {{localize "DOOMBC.Death.AllyRequired"}}</label>
+  {{/if}}
+{{/if}}

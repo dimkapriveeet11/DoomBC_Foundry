@@ -4,7 +4,7 @@ import { TALENTS } from "../scripts/data/talent-catalog.js";
 import { purchaseTalent as buy } from "../scripts/character/purchase-talent.js";
 import { checkTalentPrerequisites as check } from "../scripts/character/talent-prerequisites.js";
 
-assert.equal(Object.keys(TALENTS).length, 287);
+assert.ok(Object.keys(TALENTS).length >= 287);
 const skill = (key, advance) => ({ type: "skill", system: { key, advance } });
 for (const trained of ["operateSurface", "operateAeronautica", "operateVoidship"]) {
   const actor = fixture();

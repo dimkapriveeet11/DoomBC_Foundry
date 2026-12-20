@@ -1,9 +1,21 @@
 import { logger } from "../core/logger.js";
+import { getActorCoreSubrace } from "../data/core-subraces.js";
+import { getCoreRacePatronage } from "../data/core-character-profiles.js";
+import { getPostPatronageStep } from "./set-aptitudes.js";
+import { getCultElitePatronageLock } from "./elite-archetype-benefits.js";
 
 import {
   getPatronage,
   isValidPatronage
 } from "../data/patronage-data.js";
+
+export function getPatronageLock(actor) {
+  const race = actor.items?.find(item => item.type === "race");
+  const patronage = getCoreRacePatronage(race);
+  if (patronage) return { name: race.name, patronage };
+  const subrace = getActorCoreSubrace(actor);
+  return subrace?.patronage ? subrace : getCultElitePatronageLock(actor);
+}
 
 export async function setPatronage(
   actor,
@@ -44,6 +56,11 @@ export async function setPatronage(
     );
   }
 
+  const lock = getPatronageLock(actor);
+  if (lock && id !== lock.patronage) {
+    throw new Error(`DoomBC | Профиль «${lock.name}» требует Покровительство ${lock.patronage}.`);
+  }
+
   const patronage =
     getPatronage(id);
 
@@ -58,8 +75,7 @@ export async function setPatronage(
       "system.creation.completed.patronage":
         true,
 
-      "system.creation.step":
-        "abilities"
+      ...getPostPatronageStep()
     });
 
     logger.info(

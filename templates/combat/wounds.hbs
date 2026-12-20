@@ -1,0 +1,25 @@
+<div class="form-group">
+  <label for="doombc-wounds-value">{{localize "DOOMBC.Wounds.Current"}}</label>
+  <input id="doombc-wounds-value" name="woundsValue" type="number" step="1" value="{{value}}" required>
+</div>
+<div class="form-group">
+  <label for="doombc-wounds-max">{{localize "DOOMBC.Wounds.Maximum"}}</label>
+  <input id="doombc-wounds-max" name="woundsMax" type="number" step="1" min="0" value="{{max}}" required>
+</div>
+<fieldset>
+  <legend>{{localize "DOOMBC.Wounds.Ablative"}}</legend>
+  <p>{{localize "DOOMBC.Wounds.Order"}}</p>
+  <div data-doombc-wound-pools></div>
+  <button type="button" data-doombc-add-pool>{{localize "DOOMBC.Wounds.AddPool"}}</button>
+</fieldset>
+<fieldset hidden disabled data-doombc-wound-pool-template>
+  <div class="form-group" data-doombc-wound-pool>
+    <div class="form-fields">
+      <input name="poolName" type="text" placeholder="{{localize 'DOOMBC.Wounds.Source'}}" aria-label="{{localize 'DOOMBC.Wounds.Source'}}" maxlength="120" required>
+      <input name="poolValue" type="number" min="0" step="1" aria-label="{{localize 'DOOMBC.Wounds.Amount'}}" required>
+      <button type="button" data-doombc-pool-action="up" aria-label="{{localize 'DOOMBC.Wounds.MoveUp'}}">↑</button>
+      <button type="button" data-doombc-pool-action="down" aria-label="{{localize 'DOOMBC.Wounds.MoveDown'}}">↓</button>
+      <button type="button" data-doombc-pool-action="remove" aria-label="{{localize 'DOOMBC.Wounds.RemovePool'}}">×</button>
+    </div>
+  </div>
+</fieldset>

@@ -1,4 +1,6 @@
 import { logger } from "../core/logger.js";
+import { getPatronageLock } from "./set-patronage.js";
+import { getPostPatronageStep } from "./set-aptitudes.js";
 
 import {
   getPatronage,
@@ -42,6 +44,11 @@ export async function setPatronageStereotype(
     );
   }
 
+  const lock = getPatronageLock(actor);
+  if (lock && patronageId !== lock.patronage) {
+    throw new Error(`DoomBC | Профиль «${lock.name}» требует Покровительство ${lock.patronage}.`);
+  }
+
   if (patronageId === "undivided") {
     throw new Error(
       "DoomBC | Неделимый персонаж не выбирает стереотип Покровительства."
@@ -77,8 +84,7 @@ export async function setPatronageStereotype(
     "system.creation.completed.patronage":
       true,
 
-    "system.creation.step":
-      "abilities"
+    ...getPostPatronageStep()
   });
 
   logger.info(

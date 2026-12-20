@@ -1,0 +1,27 @@
+<div class="form-group">
+  <label for="doombc-single-fire">{{localize "DOOMBC.Shooting.SingleFire"}}</label>
+  <input id="doombc-single-fire" name="singleFire" type="checkbox" {{#if singleFire}}checked{{/if}}>
+</div>
+<div class="form-group">
+  <label for="doombc-shooting-pistol">{{localize "DOOMBC.Shooting.Pistol"}}</label>
+  <input id="doombc-shooting-pistol" name="pistol" type="checkbox" {{#if pistol}}checked{{/if}}>
+</div>
+<div class="form-group">
+  <label for="doombc-shooting-range">{{localize "DOOMBC.Shooting.RangeMetres"}}</label>
+  <input id="doombc-shooting-range" name="range" type="number" step="any" min="0" value="{{range}}">
+</div>
+<div class="form-group">
+  <label for="doombc-short-rate">{{localize "DOOMBC.Shooting.ShortRate"}}</label>
+  <input id="doombc-short-rate" name="shortRate" type="number" step="1" min="0" value="{{shortRate}}" required>
+</div>
+<div class="form-group">
+  <label for="doombc-long-rate">{{localize "DOOMBC.Shooting.LongRate"}}</label>
+  <input id="doombc-long-rate" name="longRate" type="number" step="1" min="0" value="{{longRate}}" required>
+</div>
+{{#if usesAmmo}}
+<div class="form-group">
+  <label for="doombc-loaded-rounds">{{localize "DOOMBC.Shooting.LoadedRounds"}}</label>
+  <input id="doombc-loaded-rounds" name="loadedRounds" type="number" step="1" min="0" max="{{capacity}}" value="{{loadedRounds}}" required>
+</div>
+{{/if}}
+{{{penetrationFields}}}

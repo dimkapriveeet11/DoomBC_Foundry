@@ -1,0 +1,24 @@
+{{#if modes}}
+  <div class="form-group">
+    <label for="doombc-vault-mode">{{localize "DOOMBC.CombatActions.MovementModeTitle"}}</label>
+    <select id="doombc-vault-mode" name="mode">
+      {{#each modes}}
+        <option value="{{action}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+{{/if}}
+{{#if opponents}}
+  <fieldset>
+    <legend>{{localize "DOOMBC.CombatActions.VaultOpponents"}}</legend>
+    <p class="hint">{{localize "DOOMBC.CombatActions.VaultOpponentsHint"}}</p>
+    {{#each opponents}}
+      <label class="checkbox">
+        <input type="checkbox" name="opponentIds" value="{{id}}" {{#if selected}}checked{{/if}}>
+        {{name}}
+      </label>
+    {{/each}}
+  </fieldset>
+{{else}}
+  <p>{{localize "DOOMBC.CombatActions.VaultNoAttacks"}}</p>
+{{/if}}

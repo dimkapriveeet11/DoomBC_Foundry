@@ -8,6 +8,9 @@
     "minimum": "14",
     "verified": "14.367"
   },
+  "grid": {
+    "diagonals": 1
+  },
 
   "authors": [
     {
@@ -19,7 +22,14 @@
     "scripts/main.js"
   ],
 
+  "styles": ["styles/test-card.css", "styles/combat-actions.css"],
+
   "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
     {
       "lang": "ru",
       "name": "Русский",

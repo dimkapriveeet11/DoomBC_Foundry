@@ -1,0 +1,23 @@
+<div class="form-group">
+  <label for="doombc-armor-item">{{localize "DOOMBC.Armor.Item"}}</label>
+  <select id="doombc-armor-item" name="armor">
+    {{#each items}}<option value="{{id}}">{{name}}</option>{{/each}}
+  </select>
+</div>
+{{#each items}}
+<fieldset data-doombc-armor-profile="{{id}}" {{#if inactive}}hidden disabled{{/if}}>
+  <div class="form-group"><label><input name="equipped" type="checkbox" {{checked equipped}} {{#if locked}}disabled{{/if}}> {{localize "DOOMBC.Armor.Equipped"}}</label></div>
+  <fieldset>
+    <legend>{{localize "DOOMBC.Armor.BaseAP"}}</legend>
+    {{#each locations}}
+    <div class="form-group"><label for="doombc-armor-{{../id}}-{{id}}">{{label}}</label>
+      <div class="form-fields"><input id="doombc-armor-{{../id}}-{{id}}" name="{{id}}" type="number" value="{{ap}}" min="0" step="1" required></div>
+    </div>
+    {{/each}}
+  </fieldset>
+  <fieldset>
+    <legend>{{localize "DOOMBC.Armor.Properties"}}</legend>
+    {{#each properties}}<label><input name="property" value="{{id}}" type="checkbox" {{checked checked}}> {{label}}</label>{{/each}}
+  </fieldset>
+</fieldset>
+{{/each}}

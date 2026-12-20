@@ -1,5 +1,14 @@
+import { MINION_VARIANTS } from "./minion-variants.js";
+import { PSYKANA_TALENTS } from "./psykana-talents.js";
+import { MECHANICUM_TALENTS, TECHNOMYSTIC_TALENTS } from "./mechanicum-talents.js";
+import { GENERAL_TALENTS } from "./general-talents.js";
+import { BEASTMAN_SUBRACE_TALENTS } from "./core-subraces.js";
+
 // Core, стр. 79. Это ограничение действует для всех 36 Талантов «Стрелка».
 const SHOOTER_LIMIT = " Для орудий техники действует при стрельбе из люка или из рук шагохода. Отдельное исключение для выбранного шасси даёт Tank Ace (стр. 88).";
+
+const SPACE_MARINE_REQUIREMENT = { type: "race", key: "spaceMarine", value: 0, specialization: "" };
+const SKITARII_WAR_PLATE_REQUIREMENT = { type: "skitariiWarPlate", key: "skitariiWarPlate", value: 0, specialization: "" };
 
 // Core p. 88 names Aeronautica explicitly for Dive and leaves other Operate requirements open.
 function pilotOperateRequirement(value) {
@@ -12,6 +21,966 @@ function pilotOperateRequirement(value) {
 }
 
 export const TALENTS = {
+  ...BEASTMAN_SUBRACE_TALENTS,
+  ...GENERAL_TALENTS,
+  ...TECHNOMYSTIC_TALENTS,
+  ...MECHANICUM_TALENTS,
+  // Скитарии — Core, стр. 102.
+  boonOfOmnissiah: {
+    key: "boonOfOmnissiah", name: "Boon of Omnissiah", tier: 1, patronage: "undivided",
+    prerequisites: "Боевые Латы Скитарии, Trade (Chymist) +0, Trade (Weaponsmith) +0",
+    requirements: [
+      SKITARII_WAR_PLATE_REQUIREMENT,
+      { type: "skill", key: "trade", value: 0, specialization: "Chymist" },
+      { type: "skill", key: "trade", value: 0, specialization: "Weaponsmith" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Автофабрикаторы Лат позволяют за смену изготовить или пополнить один магазин для оружия Механикум или SP. Нужны питание и сырьё, а инструменты и тесты не требуются."
+  },
+  deliveranceOfArkhan: {
+    key: "deliveranceOfArkhan", name: "Deliverance of Arkhan", tier: 1, patronage: "undivided",
+    prerequisites: "Боевые Латы Скитарии, Tech-Use +10",
+    requirements: [
+      SKITARII_WAR_PLATE_REQUIREMENT,
+      { type: "skill", key: "techUse", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При попадании в поле Haywire интенсивностью 7+ персонаж может получить 1 Усталость или израсходовать 1 заряд Актуаторных Банков. Бионические конечности продолжают работать, а персонаж получает Оглушение без Беспомощности."
+  },
+  cyberdeacon: {
+    key: "cyberdeacon", name: "Cyberdeacon", tier: 2, patronage: "undivided",
+    prerequisites: "Боевые Латы Скитарии, I 40, Forbidden Lore (Mechanicum) +10",
+    requirements: [
+      SKITARII_WAR_PLATE_REQUIREMENT,
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Mechanicum" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет накапливать Когницию как с Имплантами Механикум, восстанавливая на 1 меньше за Ход. Персонаж может создавать Ноосферу в Пустошах и Ксеноосфере и приобретать таланты «Механикум» и «Техномистик». Изучение Техночудес остаётся недоступным. Кибернетика Механикум, кроме Энергосистем и Фреймов, устанавливается как Модули Скитарии и учитывается в их лимитах."
+  },
+  skitariiAlpha: {
+    key: "skitariiAlpha", name: "Skitarii Alpha", tier: 2, patronage: "undivided",
+    prerequisites: "Боевые Латы Скитарии, T 40, Forbidden Lore (Mechanicum) +0",
+    requirements: [
+      SKITARII_WAR_PLATE_REQUIREMENT,
+      { type: "characteristic", key: "toughness", value: 40, specialization: "" },
+      { type: "skill", key: "forbiddenLore", value: 0, specialization: "Mechanicum" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Увеличивает лимит установленных Модулей и лимит активных Модулей на 1."
+  },
+  shiftingMantle: {
+    key: "shiftingMantle", name: "Shifting Mantle", tier: 3, patronage: "undivided",
+    prerequisites: "Боевые Латы Скитарии, I 40, Forbidden Lore (Mechanicum) +10",
+    requirements: [
+      SKITARII_WAR_PLATE_REQUIREMENT,
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Mechanicum" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Ход за свободное Ментальное действие можно отключить один Модуль и включить другой либо выполнить только одно из этих действий. Отключённый Модуль не влияет на действия. При включении Модуля с дополнительными Ранами увеличивается только их максимум. Можно установить до двух запасных Модулей сверх обычного лимита, сохраняя прежний лимит активных."
+  },
+  // Крафт — Core, стр. 101.
+  journeyman: {
+    key: "journeyman", name: "Journeyman", tier: 1, patronage: "undivided",
+    prerequisites: "P 35, F 35",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 35, specialization: "" },
+      { type: "characteristic", key: "fellowship", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Когда персонаж ассистирует в Крафте, мастер получает Преимущество на тест."
+  },
+  safetyPrecautions: {
+    key: "safetyPrecautions", name: "Safety Precautions", tier: 1, patronage: "undivided",
+    prerequisites: "P 40, Tech-Use +10",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 40, specialization: "" },
+      { type: "skill", key: "techUse", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Критический Провал в тесте Крафта сохраняет банк Успехов персонажа. Если он ассистирует другому мастеру, тот теряет только 1 Успех при Критическом Провале."
+  },
+  slowShift: {
+    key: "slowShift", name: "Slow Shift", tier: 1, patronage: "undivided",
+    prerequisites: "Logic +0",
+    requirements: [
+      { type: "skill", key: "logic", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Можно удлинить смену Крафта на 4 часа, чтобы получить +30 и Преимущество на тест."
+  },
+  stableBuild: {
+    key: "stableBuild", name: "Stable Build", tier: 1, patronage: "undivided",
+    prerequisites: "Logic +0",
+    requirements: [
+      { type: "skill", key: "logic", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За половину смены без теста можно снять обычные штрафы за использование предмета в процессе Улучшения до возобновления работ."
+  },
+  workaholic: {
+    key: "workaholic", name: "Workaholic", tier: 1, patronage: "undivided",
+    prerequisites: "W 35",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет заниматься одним и тем же Крафтом несколько смен подряд без штрафов за монотонную работу."
+  },
+  hecatoncheires: {
+    key: "hecatoncheires", name: "Hecatoncheires", tier: 2, patronage: "undivided",
+    prerequisites: "I 40",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Каждый утилитарный мехадендрит или дополнительная рука сокращает стандартную восьмичасовую смену Крафта, ремонта или обслуживания на 30 минут. Минимальная смена длится 2 часа."
+  },
+  juryRigging: {
+    key: "juryRigging", name: "Jury Rigging", tier: 2, patronage: "undivided",
+    prerequisites: "Tech-Use +10",
+    requirements: [
+      { type: "skill", key: "techUse", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За Полное действие можно устранить поломку, которая обычно требует до половины смены. Качество предмета или машины падает на 1. При Критическом Провале использования устройство снова ломается. Полноценный ремонт снимает последствия временной починки."
+  },
+  fabricator: {
+    key: "fabricator", name: "Fabricator", tier: 3, patronage: "undivided",
+    prerequisites: "Mastery (Tech-Use), Mastery (Trade (Weaponsmith)) или Mastery (Trade (Armourer))",
+    requirements: [
+      {
+        type: "anyOf", key: "", value: 0, specialization: "",
+        anyOf: ["Tech-Use", "Trade (Weaponsmith)", "Trade (Armourer)"].map(specialization => ({
+          type: "talent", key: "mastery", value: 0, specialization
+        }))
+      }
+    ],
+    specialization: "", repeatable: false,
+    description: "Удваивает бонусы инструментов к тестам Крафта и ремонта."
+  },
+  locum: {
+    key: "locum", name: "Locum", tier: 3, patronage: "undivided",
+    prerequisites: "I 50",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В личной мастерской, где персонаж проработал хотя бы месяц, он может за одну смену пройти два теста Крафта или ремонта и сложить Успехи. Там же он может перебрасывать тесты Командования, Ритуалов и Awareness."
+  },
+  prototyping: {
+    key: "prototyping", name: "Prototyping", tier: 3, patronage: "undivided",
+    prerequisites: "Logic +20",
+    requirements: [
+      { type: "skill", key: "logic", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При повторном изготовлении предмета того же Качества можно перебрасывать тесты Крафта. Если персонаж уже создавал предмет хотя бы на одну ступень ниже по Качеству, множитель банка Успехов от Качества уменьшается вдвое. Обычный штраф –20 к Улучшению снимается для предметов, которые персонаж создал сам или помог создать."
+  },
+  // Пси-Стойкость — Core, стр. 99–100. Strong Minded уже в каталоге.
+  divineProtection: {
+    key: "divineProtection", name: "Divine Protection", tier: 1, patronage: "nurgle",
+    prerequisites: "Forbidden Lore (Heresy) +10 или знание о потустороннем покровителе",
+    requirements: [
+      { type: "patronLore", key: "forbiddenLore", value: 10, specialization: "Heresy" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Раунд при получении Варп-эффекта можно бросить 1d10. На 10 персонаж игнорирует этот эффект на один Раунд. Источник эффекта продолжает действовать."
+  },
+  dontTrustYourEyes: {
+    key: "dontTrustYourEyes", name: "Don’t Trust Your Eyes", tier: 1, patronage: "undivided",
+    prerequisites: "Forbidden Lore (Psykers) +10",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Psykers" }
+    ],
+    specialization: "", repeatable: false,
+    description: "ГМ тайно бросает Awareness –10 за персонажа, когда психосила или технология искажает его чувства. Успех выявляет изменённые ощущения. Если иллюзия что-то скрывает, персонаж также получает примерное направление и расстояние."
+  },
+  forsaken: {
+    key: "forsaken", name: "Forsaken", tier: 1, patronage: "undivided",
+    prerequisites: "Cor 60",
+    requirements: [
+      { type: "resource", key: "corruption", value: 60, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Связанные и несвязанные псайкеры получают –10 к психотестам, действующим только на персонажа. Сам персонаж получает –10 к встречным тестам против психосил демонических псайкеров и атак Одержимостью."
+  },
+  gazeIntoAbyss: {
+    key: "gazeIntoAbyss", name: "Gaze Into Abyss", tier: 1, patronage: "nurgle",
+    prerequisites: "W 40, менее половины W.b покупок с округлением вниз",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" },
+      { type: "willpowerTalentLimit", key: "gazeIntoAbyss", value: 2, specialization: "" }
+    ],
+    specialization: "", repeatable: true,
+    description: "Каждая покупка уменьшает получаемую Порчу на 1 от Феноменов, Прорывов, Варп-Шока, Отвращения Варпа, психосил и атак Одержимостью."
+  },
+  infernalFamiliarity: {
+    key: "infernalFamiliarity", name: "Infernal Familiarity", tier: 1, patronage: "undivided",
+    prerequisites: "Forbidden Lore (Daemons) +10",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Daemons" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Для персонажа рейтинг Страха любого демона на 1 ниже, а штраф к W от Daemonic Presence меньше на 5."
+  },
+  orthoproxy: {
+    key: "orthoproxy", name: "Orthoproxy", tier: 1, patronage: "undivided",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Даёт +20 на тесты сопротивления контролю разума и допросу."
+  },
+  aetherCocoon: {
+    key: "aetherCocoon", name: "Aether Cocoon", tier: 2, patronage: "undivided",
+    prerequisites: "Forbidden Lore (Warp) +20",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 20, specialization: "Warp" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Каждое действующее на персонажа Вливание, Изменение, Аура или Призыв с зоной влияния уменьшает штраф к W от Daemonic Presence на 2, даёт +2 к встречным тестам W против прямых психосил, демонических даров и Одержимости и даёт +1 AP против варп-оружия."
+  },
+  defiance: {
+    key: "defiance", name: "Defiance", tier: 2, patronage: "khorne",
+    prerequisites: "Hatred",
+    requirements: [
+      { type: "talent", key: "hatred", value: 0, specialization: "*" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт Преимущество на встречные тесты против прямых психосил, выжигания души, Одержимости и других Варп-эффектов от Ненавистных врагов."
+  },
+  neuralTriggers: {
+    key: "neuralTriggers", name: "Neural Triggers", tier: 2, patronage: "undivided",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Когда внешний контроль принуждает персонажа действовать против воли, он может парализовать себя на 1 Раунд и стать Беспомощным."
+  },
+  witchfinder: {
+    key: "witchfinder", name: "Witchfinder", tier: 2, patronage: "khorne",
+    prerequisites: "P 40, Forbidden Lore (Psykers) +20",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 40, specialization: "" },
+      { type: "skill", key: "forbiddenLore", value: 20, specialization: "Psykers" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать проваленные тесты Awareness на обнаружение проявления психосилы и Forbidden Lore (Psykers) на её распознавание. Успешное распознавание раскрывает столько же деталей, сколько Псичутьё."
+  },
+  bastionOfIronWill: {
+    key: "bastionOfIronWill", name: "Bastion of Iron Will", tier: 3, patronage: "tzeentch",
+    prerequisites: "W 40, PR 3, Strong Minded",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" },
+      { type: "resource", key: "psyRating", value: 3, specialization: "" },
+      { type: "talent", key: "strongMinded", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт бонус тPR ×5 ко всем встречным тестам против психосил."
+  },
+  psychicCollapse: {
+    key: "psychicCollapse", name: "Psychic Collapse", tier: 3, patronage: "tzeentch",
+    prerequisites: "PR 7, Forbidden Lore (Warp) +30",
+    requirements: [
+      { type: "resource", key: "psyRating", value: 7, specialization: "" },
+      { type: "skill", key: "forbiddenLore", value: 30, specialization: "Warp" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За Полудействие персонаж снимает поддерживаемую психосилу на себе или своём оружии, если она снижает тPR. Это развеивает чужую силу на персонаже либо даёт автоматический успех в текущем встречном тесте против Одержимости. Применение сразу вызывает Феномен."
+  },
+  shieldOfContempt: {
+    key: "shieldOfContempt", name: "Shield of Contempt", tier: 3, patronage: "khorne",
+    prerequisites: "W 40, Frenzy, Hatred (Psykers)",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" },
+      { type: "talent", key: "frenzy", value: 0, specialization: "" },
+      { type: "talent", key: "hatred", value: 0, specialization: "Psykers" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За 5 минут и 1 Очко Бесчестия активирует щит до сна, потери сознания или добровольной отмены. Против любой прямой психосилы, нацеленной на персонажа, он проходит W +0 до встречных тестов, даже если не знает о силе. Успех игнорирует эффект и заставляет псайкера пройти W +0 либо развеять силу. При провале персонаж впадает в Ярость после применения эффекта, если на него действительно подействовала сила."
+  },
+  solipsism: {
+    key: "solipsism", name: "Solipsism", tier: 3, patronage: "slaanesh",
+    prerequisites: "W 40, F 40",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" },
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать встречные тесты против прямых психосил, Одержимости и выжигания души. Унижение или проигрыш в социальном взаимодействии, кроме обмана, отключает защиту до победы в подобном взаимодействии, впечатляющего поступка или конца боя либо сцены, смотря что наступит раньше."
+  },
+  // Оккультист — Core, стр. 98.
+  gloriousPurpose: {
+    key: "gloriousPurpose", name: "Glorious Purpose", tier: 1, patronage: "khorne",
+    prerequisites: "Inf 30",
+    requirements: [
+      { type: "resource", key: "infamy", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При использовании демонического оружия позволяет применять Infamy вместо W или F в тестах против демона в этом оружии."
+  },
+  eruditeInfernal: {
+    key: "eruditeInfernal", name: "Erudite-Infernal", tier: 1, patronage: "tzeentch",
+    prerequisites: "Forbidden Lore (Daemons) +10",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Daemons" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При расчёте модификаторов Призыва позволяет игнорировать штраф за недостаточное знание призываемого или покоряемого демона."
+  },
+  infernalMaster: {
+    key: "infernalMaster", name: "Infernal Master", tier: 1, patronage: "undivided",
+    prerequisites: "Forbidden Lore (Daemons) +10",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Daemons" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет использовать Forbidden Lore (Daemons) с W вместо Command для командования демонами, демонхостами, демоническими машинами и Одержимыми, которыми управляет демон. Миньоны-демоны получают +10 к Лояльности."
+  },
+  instructor: {
+    key: "instructor", name: "Instructor", tier: 1, patronage: "undivided",
+    prerequisites: "F 40, Trade (Instructor) +0",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" },
+      { type: "skill", key: "trade", value: 0, specialization: "Instructor" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Восемь часов подготовки снижают все требования к Навыкам ассистентов на одну ступень. Требования на +0 снимаются. Подготовку проводят перед каждым исполнением ритуала."
+  },
+  brainwashing: {
+    key: "brainwashing", name: "Brainwashing", tier: 2, patronage: "tzeentch",
+    prerequisites: "Interrogate +20",
+    requirements: [
+      { type: "skill", key: "interrogate", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За одну рабочую смену успешный встречный тест Interrogate +0 против W +0 принуждает цель участвовать в одном ритуале в роли жертвы или ассистента."
+  },
+  divineMask: {
+    key: "divineMask", name: "Divine Mask", tier: 2, patronage: "tzeentch",
+    prerequisites: "Forbidden Lore (Heresy) +20",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 20, specialization: "Heresy" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За 15 минут и 1 Очко Бесчестия персонаж выбирает Покровительство для расчёта ритуалов и Демонического Владычества. Эффект длится Cor.b часов или до добровольной отмены. Если выбран враждебный Бог, как успех, так и провал ритуала добавляет 1d5 Порчи от провала."
+  },
+  dominator: {
+    key: "dominator", name: "Dominator", tier: 2, patronage: "undivided",
+    prerequisites: "W 50",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт Преимущество на тесты Демонического Владычества."
+  },
+  ritePuzzler: {
+    key: "ritePuzzler", name: "Rite Puzzler", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 50",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При добыче ритуалов, требующих Записи, считай их Редкость на 1 ниже. Ритуал можно изучить по оставшимся следам, пройдя тест I –20 или I +0, если персонаж присутствовал при его проведении. Стартовые ритуалы Ересиарха остаются прежними."
+  },
+  scapegoat: {
+    key: "scapegoat", name: "Scapegoat", tier: 2, patronage: "tzeentch",
+    prerequisites: "Forbidden Lore (Warp) +10",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 10, specialization: "Warp" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет за одну рабочую смену подготовить разумную жертву для выбранного ритуала. При успехе на неё переносится цена или цена ошибки, которая пришлась бы на ритуалиста. ГМ может назначить особые требования к жертве для сложных ритуалов."
+  },
+  fallbacks: {
+    key: "fallbacks", name: "Fallbacks", tier: 3, patronage: "tzeentch",
+    prerequisites: "Logic +30",
+    requirements: [
+      { type: "skill", key: "logic", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В ритуале может участвовать до половины I.b запасных ассистентов с округлением вверх. Они заменяют выбывших основных ассистентов, а до замены не дают бонусов к тестам. При срыве или провале закрепления ведущий может пожертвовать запасным ассистентом, чтобы проигнорировать срыв или повторить тест в следующий Ход. Повторный тест не считается перебросом."
+  },
+  warprod: {
+    key: "warprod", name: "Warprod", tier: 3, patronage: "tzeentch",
+    prerequisites: "Forbidden Lore (Warp) +20",
+    requirements: [
+      { type: "skill", key: "forbiddenLore", value: 20, specialization: "Warp" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет бросать цену ритуала и цену ошибки дважды и выбирать по одному результату. Если персонаж ассистирует, ведущий может перенести на него цену ритуала или провала только с его согласия."
+  },
+  ...PSYKANA_TALENTS,
+  // Геносемя — Core, стр. 94.
+  letItFlow: {
+    key: "letItFlow", name: "Let It Flow", tier: 1, patronage: "khorne",
+    prerequisites: "Космодесантник, T 50",
+    requirements: [
+      SPACE_MARINE_REQUIREMENT,
+      { type: "characteristic", key: "toughness", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Вместо смерти от Кровотечения персонаж получает 1 Усталость. В начале своего Хода он может отказаться от остановки Кровотечения Органом Ларрамана."
+  },
+  tasteTheSoul: {
+    key: "tasteTheSoul", name: "Taste the Soul", tier: 1, patronage: "tzeentch",
+    prerequisites: "Космодесантник, Meditation",
+    requirements: [
+      SPACE_MARINE_REQUIREMENT,
+      { type: "talent", key: "meditation", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт бонус в половину P с округлением вверх к тестам Омофагеи."
+  },
+  temperedCocoon: {
+    key: "temperedCocoon", name: "Tempered Cocoon", tier: 1, patronage: "nurgle",
+    prerequisites: "Космодесантник, T 50",
+    requirements: [
+      SPACE_MARINE_REQUIREMENT,
+      { type: "characteristic", key: "toughness", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт ещё +10 ко всем тестам против жара, холода и вакуума. На этих тестах Преимущество заменяет переброс от Мукраноида."
+  },
+  blackMantle: {
+    key: "blackMantle", name: "Black Mantle", tier: 2, patronage: "nurgle",
+    prerequisites: "Космодесантник, P 45, Awareness +20",
+    requirements: [
+      SPACE_MARINE_REQUIREMENT,
+      { type: "characteristic", key: "perception", value: 45, specialization: "" },
+      { type: "skill", key: "awareness", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет чувствовать примерный радиационный фон. За Полудействие включает или выключает усиленный режим Меланохрома. В этом режиме радиационная защита равна –2 вместо –1, а урон в T от радиации уменьшается на 1, до минимума 1. Цвет кожи можно менять сознательно в обычных пределах."
+  },
+  herosSleep: {
+    key: "herosSleep", name: "Hero’s Sleep", tier: 2, patronage: "nurgle",
+    prerequisites: "Космодесантник",
+    requirements: [SPACE_MARINE_REQUIREMENT],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать проваленные тесты активации Сус-ан мембраны. Порог активации составляет –(10 + T.b) Ран вместо –15."
+  },
+  memoryThief: {
+    key: "memoryThief", name: "Memory Thief", tier: 3, patronage: "tzeentch",
+    prerequisites: "Космодесантник, I 50",
+    requirements: [
+      SPACE_MARINE_REQUIREMENT,
+      { type: "characteristic", key: "intelligence", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При успешной Омофагее персонаж может получить один Навык жертвы с её уровнем продвижения на I.b суток. Одновременно можно сохранять до половины I.b таких Навыков с округлением вверх. При превышении лимита нужно отказаться от одного из них."
+  },
+  // Псайкана — Core, стр. 95. Требуется для Taste the Soul.
+  meditation: {
+    key: "meditation", name: "Meditation", tier: 1, patronage: "tzeentch",
+    prerequisites: "P 30",
+    requirements: [
+      { type: "characteristic", key: "perception", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Пять минут медитации дают +30 к Псичутью или возможность применить Путь Силы «Медитация». Десять минут снимают 1 Усталость, двадцать минут восстанавливают 1 пункт урона Характеристики."
+  },
+  // Мудрец — Core, стр. 94.
+  totalRecall: {
+    key: "totalRecall", name: "Total Recall", tier: 1, patronage: "tzeentch",
+    alwaysAlliedForSpaceMarines: true,
+    prerequisites: "I 30",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет вспоминать подробности прошедших событий без теста и запоминать большие объёмы информации с первого взгляда. Для космодесантников цена покупки всегда союзная."
+  },
+  foresight: {
+    key: "foresight", name: "Foresight", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 30",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Если персонаж потратил пять минут на обдумывание задачи, он получает +10 к следующему тесту I по этой задаче, если сам тест требует не больше часа работы."
+  },
+  wisdomOfTheAncients: {
+    key: "wisdomOfTheAncients", name: "Wisdom of the Ancients", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 40",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За 1 Очко Бесчестия персонаж может попросить ГМа о подсказке к текущей ситуации. Ответ должен быть как можно правдивее в пределах того, что персонаж способен понять."
+  },
+  infusedKnowledge: {
+    key: "infusedKnowledge", name: "Infused Knowledge", tier: 3, patronage: "tzeentch",
+    prerequisites: "I 40",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет использовать все специализации Common Lore и Scholastic Lore на +0. Для покупки Таланта с таким требованием или повышения Навыка до +10 и выше соответствующую специализацию нужно изучить обычным способом."
+  },
+  // Смелость — Core, стр. 93.
+  fireman: {
+    key: "fireman", name: "Fireman", tier: 1, patronage: "undivided",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Персонаж сохраняет самообладание при Горении и получает +30 к тестам тушения себя или других."
+  },
+  jaded: {
+    key: "jaded", name: "Jaded", tier: 1, patronage: "nurgle",
+    prerequisites: "W 40",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Автоматически проходит тесты Страха, вызванные обыденными ужасами. Сверхъестественные причины Страха действуют как обычно."
+  },
+  idolater: {
+    key: "idolater", name: "Idolater", tier: 2, patronage: "slaanesh",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Рядом со своим кумиром персонаж автоматически проходит тесты Морали и получает –30 к встречным тестам против его Команд и социальных действий. Оба эффекта прекращаются до конца сцены, если персонаж видит, как кумир лишается Командования из-за провала теста Морали."
+  },
+  mindKiller: {
+    key: "mindKiller", name: "Mind Killer", tier: 2, patronage: "tzeentch",
+    prerequisites: "I 40, W 35",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "characteristic", key: "willpower", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Из результата броска на Шок вычитается половина I с округлением вниз. При Подавлении или Панике из-за Горения либо Удушья успешный тест I –10 позволяет действовать в свой Ход как обычно."
+  },
+  nervesOfSteel: {
+    key: "nervesOfSteel", name: "Nerves of Steel", tier: 2, patronage: "nurgle",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать тесты Подавления."
+  },
+  unshakeableWill: {
+    key: "unshakeableWill", name: "Unshakeable Will", tier: 2, patronage: "nurgle",
+    prerequisites: "W 35",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет перебрасывать тесты Морали."
+  },
+  fearless: {
+    key: "fearless", name: "Fearless", tier: 3, patronage: "nurgle",
+    prerequisites: "Nerves of Steel",
+    requirements: [
+      { type: "talent", key: "nervesOfSteel", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Автоматически проходит тесты Морали. Чтобы выйти из боя или отказаться от драки, персонажу нужно успешно пройти тест W +0."
+  },
+  // Миньоны — Core, стр. 93, 111–113.
+  belovedLeader: {
+    key: "belovedLeader", name: "Beloved Leader", tier: 1, patronage: "slaanesh",
+    prerequisites: "F 40, Charm +0",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" },
+      { type: "skill", key: "charm", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт миньонам персонажа +10 к Лояльности."
+  },
+  cannonFodder: {
+    key: "cannonFodder", name: "Cannon Fodder", tier: 1, patronage: "undivided",
+    prerequisites: "Inf 50, выбранный собственный миньон",
+    requirements: [
+      { type: "resource", key: "infamy", value: 50, specialization: "" },
+      { type: "minionTarget", key: "minionOfChaos", value: 0, specialization: "" }
+    ],
+    customSpecialization: true, specialization: "", repeatable: false,
+    description: "Выбранный миньон теряет 20 Лояльности. После его смерти хозяин может найти ему замену даже в ходе сессии, если это позволяет сюжет."
+  },
+  betrayer: {
+    key: "betrayer", name: "Betrayer", tier: 2, patronage: "khorne",
+    prerequisites: "Cold Hearted, Intimidate +0",
+    requirements: [
+      { type: "talent", key: "coldHearted", value: 0, specialization: "" },
+      { type: "skill", key: "intimidate", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз за сессию хозяин может пожертвовать своим миньоном, чтобы восстановить 1 Очко Бесчестия или получить +20 к следующему тесту Infamy. Легко заменимый миньон даёт +10 вместо +20."
+  },
+  tyrant: {
+    key: "tyrant", name: "Tyrant", tier: 2, patronage: "undivided",
+    prerequisites: "Inf 35",
+    requirements: [
+      { type: "resource", key: "infamy", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Для базовой Лояльности своих миньонов хозяин может использовать Infamy."
+  },
+  unholyDevotion: {
+    key: "unholyDevotion", name: "Unholy Devotion", tier: 3, patronage: "undivided",
+    prerequisites: "F 35",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Когда хозяин получает попадание, миньон в пределах своего Полудвижения может принять его на себя, пройдя тест A +0. В пределах 2 м тест получает +30. У каждого миньона одна попытка за Раунд."
+  },
+  lordOfChaos: {
+    key: "lordOfChaos", name: "Lord of Chaos", tier: 3, patronage: "undivided",
+    prerequisites: "F 40, Inf 60, Air of Authority",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" },
+      { type: "resource", key: "infamy", value: 60, specialization: "" },
+      { type: "talent", key: "airOfAuthority", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Увеличивает максимум миньонов на 50%, с округлением вниз."
+  },
+  minionOfChaos: {
+    key: "minionOfChaos", name: "Minion of Chaos", tiers: [1, 2, 3], patronage: "undivided",
+    prerequisites: "По виду и силе миньона", requirements: [],
+    specializations: MINION_VARIANTS.map(variant => variant.name),
+    specialization: "", repeatable: true,
+    description: "Каждая покупка даёт одного миньона. Сила и природа определяют уровень таланта, требования и предел свиты. Миньоны не могут приобретать этот талант."
+  },
+  // Социальные — Core, стр. 91–92. Peer, Unremarkable и Disturbing Voice уже в каталоге.
+  cluesFromTheCrowds: {
+    key: "cluesFromTheCrowds", name: "Clues from the Crowds", tier: 1, patronage: "slaanesh",
+    prerequisites: "F 30, Человек",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" },
+      { type: "race", key: "human", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Даёт +10 к Inquiry при целенаправленном сборе информации в толпе в течение суток."
+  },
+  coldHearted: {
+    key: "coldHearted", name: "Cold Hearted", tier: 1, patronage: "undivided",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "Попытки соблазнить персонажа автоматически проваливаются. Даёт +20 к встречным тестам W против Charm."
+  },
+  coverUp: {
+    key: "coverUp", name: "Cover Up", tier: 1, patronage: "tzeentch",
+    prerequisites: "I 35",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет создать планетарную ячейку агентов, потратив характеристику Infamy. Цена 1/2/3/4 Inf даёт средние характеристики агентов 25/30/35/40 и уровень Реквизиции 0/1/1/2 соответственно."
+  },
+  enemy: {
+    key: "enemy", name: "Enemy", tiers: [1, 2, 3], patronage: "undivided", gmAward: true,
+    prerequisites: "", requirements: [],
+    customSpecialization: true, specialization: "", repeatable: false,
+    description: "Назначается ГМ или даётся Элитным Архетипом. Для выбранной организации даёт –10 к социальным взаимодействиям за каждый уровень таланта. При максимальной вражде организация может начать охоту."
+  },
+  mimic: {
+    key: "mimic", name: "Mimic", tier: 1, patronage: "slaanesh",
+    prerequisites: "", requirements: [],
+    specialization: "", repeatable: false,
+    description: "После часа изучения голоса персонаж может имитировать его. Для обмана требуется встречный Deceive +0 против Scrutiny –10. При изучении по записи или через вокс применяется Scrutiny +0. Для голосов других рас может потребоваться специальное оснащение."
+  },
+  polyglot: {
+    key: "polyglot", name: "Polyglot", tier: 1, patronage: "tzeentch",
+    prerequisites: "I 40, F 30, Trade (Linguist) +0",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" },
+      { type: "skill", key: "trade", value: 0, specialization: "Linguist" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Успешный Trade (Linguist) на I –10 позволяет понимать незнакомый язык и вести на нём простую беседу."
+  },
+  ventriloquist: {
+    key: "ventriloquist", name: "Ventriloquist", tier: 1, patronage: "tzeentch",
+    prerequisites: "F 40",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет говорить с закрытым ртом и имитировать источник голоса в любой точке в пределах 2 м."
+  },
+  contactNetwork: {
+    key: "contactNetwork", name: "Contact Network", tier: 2, patronage: "tzeentch",
+    prerequisites: "Cover Up, минимум 5 ячеек",
+    requirements: [
+      { type: "talent", key: "coverUp", value: 0, specialization: "" },
+      { type: "resource", key: "coverUpCells", value: 5, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет применять F вместо Inf для Реквизиции. На каждом мире с ячейкой делается отдельный бросок, а вся серия считается одним тестом Реквизиции."
+  },
+  balefulDirge: {
+    key: "balefulDirge", name: "Baleful Dirge", tier: 2, patronage: "nurgle",
+    prerequisites: "Disturbing Voice, Intimidate +0",
+    requirements: [
+      { type: "talent", key: "disturbingVoice", value: 0, specialization: "" },
+      { type: "skill", key: "intimidate", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Свободное Физическое и Ментальное действие. Слышащие песнь существа в радиусе 30 м проходят W +0 в начале своего Хода до начала следующего Хода певца. При провале получают –10 на все тесты, кроме T, пока не пройдут тест или песнь не закончится. Певец не может говорить, в том числе телепатически или через ноосферу."
+  },
+  faceInACrowd: {
+    key: "faceInACrowd", name: "Face in a Crowd", tier: 2, patronage: "tzeentch",
+    prerequisites: "Clues from the Crowds, F 35",
+    requirements: [
+      { type: "talent", key: "cluesFromTheCrowds", value: 0, specialization: "" },
+      { type: "characteristic", key: "fellowship", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет использовать F вместо A для тестов Stealth в людных местах."
+  },
+  goodReputation: {
+    key: "goodReputation", name: "Good Reputation", tier: 2, patronage: "undivided",
+    prerequisites: "Peer (та же организация)",
+    requirements: [
+      { type: "matchingTalentSpecialization", key: "peer", value: 0, specialization: "" }
+    ],
+    customSpecialization: true, specialization: "", repeatable: false,
+    description: "Даёт ещё +10 к тестам при взаимодействии с выбранной организацией, в сумме +20 вместе с Peer."
+  },
+  inspireWrath: {
+    key: "inspireWrath", name: "Inspire Wrath", tier: 2, patronage: "slaanesh",
+    prerequisites: "Air of Authority",
+    requirements: [
+      { type: "talent", key: "airOfAuthority", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "За Полное действие можно пройти Charm +0, чтобы дать слушателям Hatred к выбранной группе. Охватывает до F.b×10 слушателей или F.b×100 с Demagogue."
+  },
+  pityTheWeak: {
+    key: "pityTheWeak", name: "Pity the Weak", tier: 2, patronage: "khorne",
+    prerequisites: "S 35, W 35",
+    requirements: [
+      { type: "characteristic", key: "strength", value: 35, specialization: "" },
+      { type: "characteristic", key: "willpower", value: 35, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Против целей, которые в этой ситуации слабее персонажа, даёт +10 к Command, Commerce, Deceive и Intimidate и –10 к Charm и Logic."
+  },
+  demagogue: {
+    key: "demagogue", name: "Demagogue", tier: 3, patronage: "slaanesh",
+    prerequisites: "Inspire Wrath",
+    requirements: [
+      { type: "talent", key: "inspireWrath", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет охватить речью до F.b×100 слушателей одновременно."
+  },
+  warCry: {
+    key: "warCry", name: "War Cry", tier: 3, patronage: "nurgle",
+    prerequisites: "S 50, W 50, Disturbing Voice",
+    requirements: [
+      { type: "characteristic", key: "strength", value: 50, specialization: "" },
+      { type: "characteristic", key: "willpower", value: 50, specialization: "" },
+      { type: "talent", key: "disturbingVoice", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В начале Хода за Свободное действие даёт Страх 1 или повышает имеющийся Страх на 1 до начала следующего Хода. Клич стоит 1 Усталость и обнаруживается Псичутьём."
+  },
+  // Лидерство — Core, стр. 89–90.
+  airOfAuthority: {
+    key: "airOfAuthority", name: "Air of Authority", tier: 1, patronage: "slaanesh",
+    prerequisites: "F 30",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Command и применение Intimidate к подчинённым могут одновременно охватывать до F.b×20 целей. Миньоны-люди получают +10 к Лояльности."
+  },
+  battleSigns: {
+    key: "battleSigns", name: "Battle Signs", tier: 1, patronage: "undivided",
+    prerequisites: "I 35, Trade (Linguist) +0",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 35, specialization: "" },
+      { type: "skill", key: "trade", value: 0, specialization: "Linguist" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Отряд может обмениваться простыми сообщениями жестами при прямой видимости. Командир может так отдать одну Короткую Команду за Раунд. Обычно нужна свободная рука. С Trade (Linguist) +10 можно разработать жесты и для других подвижных конечностей."
+  },
+  fieldExecution: {
+    key: "fieldExecution", name: "Field Execution", tier: 1, patronage: "khorne",
+    prerequisites: "Intimidate +10",
+    requirements: [
+      { type: "skill", key: "intimidate", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Против подчинённого в Шоке, Подавлении, под действием запугивания или при отступлении допускается встречный тест Intimidate(W)+0 против W+0. Успех позволяет атаковать его как Беспомощного. Если результатом стали гибель или Отрицательные Раны, остальные подчинённые снимают Шок, Подавление, запугивание и панику и прекращают отступать."
+  },
+  radiantPresence: {
+    key: "radiantPresence", name: "Radiant Presence", tier: 1, patronage: "slaanesh",
+    prerequisites: "F 45",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 45, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Союзники, которые видят или слышат персонажа, получают +10 на тесты Морали, кроме вызванных им самим."
+  },
+  rally: {
+    key: "rally", name: "Rally", tier: 1, patronage: "khorne",
+    prerequisites: "W 40, Command +0",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" },
+      { type: "skill", key: "command", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Когда отряд теряет Слаженность, Лидер с Риском 3+ может потратить Реакцию на Command(W)+0. Успех отменяет эту потерю."
+  },
+  rancor: {
+    key: "rancor", name: "Rancor", tier: 1, patronage: "khorne",
+    prerequisites: "I 40, Command +0, Hatred",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 40, specialization: "" },
+      { type: "skill", key: "command", value: 0, specialization: "" },
+      { type: "talent", key: "hatred", value: 0, specialization: "*" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Команда против Ненавистных врагов или для защиты от них получает +10 к тесту и +1 к пределу Успехов от Риска."
+  },
+  warChant: {
+    key: "warChant", name: "War Chant", tier: 1, patronage: "undivided",
+    prerequisites: "F 30, W 40",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" },
+      { type: "characteristic", key: "willpower", value: 40, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "С начала своего Хода поющий Лидер даёт все три эффекта Командного Присутствия слышащим его подчинённым (до W.b×2 или W.b×20 с Air of Authority) и может перебрасывать Мораль. Подпевающий получатель также может перебрасывать Мораль, а успешные тесты Command против него получают +1 Успех сверх предела Риска. Каждый подпевающий даёт Лидеру +3 к Intimidate против слышащих песнь врагов. Поющие не могут разговаривать или отдавать устные Команды."
+  },
+  backToBack: {
+    key: "backToBack", name: "Back to Back", tier: 2, patronage: "khorne",
+    prerequisites: "Command +10",
+    requirements: [
+      { type: "skill", key: "command", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Успешная Команда позволяет дать Fanatic командиру и числу подчинённых до половины F.b с округлением вверх. Эффект длится до конца боя или следующего применения. В базовом контакте с целью атаки получатель может использовать Fanatic без траты Реакции раз в Раунд."
+  },
+  bravado: {
+    key: "bravado", name: "Bravado", tier: 2, patronage: "tzeentch",
+    prerequisites: "Command +10, Deceive +20",
+    requirements: [
+      { type: "skill", key: "command", value: 10, specialization: "" },
+      { type: "skill", key: "deceive", value: 20, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Эффективный Риск командира увеличивается на 1, если его фактический Риск отличается от 1."
+  },
+  camaraderie: {
+    key: "camaraderie", name: "Camaraderie", tier: 2, patronage: "slaanesh",
+    prerequisites: "F 40, Charm +20, Scrutiny +10",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 40, specialization: "" },
+      { type: "skill", key: "charm", value: 20, specialization: "" },
+      { type: "skill", key: "scrutiny", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В начале миссии доводит Слаженность отряда минимум до +20, в том числе при первом знакомстве, плохой репутации командира или внутренних конфликтах."
+  },
+  dutyAboveAll: {
+    key: "dutyAboveAll", name: "Duty Above All", tier: 2, patronage: "nurgle",
+    prerequisites: "W 45, Intimidate +10",
+    requirements: [
+      { type: "characteristic", key: "willpower", value: 45, specialization: "" },
+      { type: "skill", key: "intimidate", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Если персонаж возглавляет отряд, конфликты между его членами не снижают ни постоянную Слаженность, ни Слаженность миссии."
+  },
+  eloquence: {
+    key: "eloquence", name: "Eloquence", tier: 2, patronage: "slaanesh",
+    prerequisites: "Command +10, Linguistics (Любая) +10",
+    requirements: [
+      { type: "skill", key: "command", value: 10, specialization: "" },
+      { type: "skill", key: "linguistics", value: 10, specialization: "*" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Команда на языке, которым персонаж владеет хотя бы на +10, получает +5 за каждую ступень Linguistics выше +0. На +30 также увеличивает на 1 предел Успехов от Риска."
+  },
+  ironDiscipline: {
+    key: "ironDiscipline", name: "Iron Discipline", tier: 2, patronage: "slaanesh",
+    prerequisites: "F 30",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Подчинённые могут перебрасывать проваленные тесты Морали даже в отсутствие командира. Исключены тесты, вызванные самим командиром."
+  },
+  livingLegend: {
+    key: "livingLegend", name: "Living Legend", tier: 2, patronage: "undivided",
+    prerequisites: "Inf 50",
+    requirements: [
+      { type: "resource", key: "infamy", value: 50, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Позволяет использовать Inf вместо F для командования и лидерства, кроме случаев, когда Inf цели не ниже Inf персонажа минус 10."
+  },
+  protege: {
+    key: "protege", name: "Protege", tier: 2, patronage: "slaanesh",
+    prerequisites: "F 35, Linguistics (Battle Cant) +0",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 35, specialization: "" },
+      { type: "skill", key: "linguistics", value: 0, specialization: "Battle Cant" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Раз в Ход можно свободным действием отдать Личную Команду выбранному подчинённому или Миньону. После этого Команды другим подчинённым получают –30 до конца боя. Для смены протеже нужны хотя бы сутки вместе с новым кандидатом."
+  },
+  adjutant: {
+    key: "adjutant", name: "Adjutant", tier: 3, patronage: "undivided",
+    prerequisites: "I 35, Logic +10",
+    requirements: [
+      { type: "characteristic", key: "intelligence", value: 35, specialization: "" },
+      { type: "skill", key: "logic", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Командир получает до половины I.b адъютанта (округление вверх) перебросов тестов Командования за бой. Раз в Раунд доступен переброс Lore для распознавания событий боя, если продвижение адъютанта в этом Навыке как минимум на одну ступень ниже, чем у командира. Для нескольких адъютантов берётся наибольший I.b, а список подходящих Lore расширяется."
+  },
+  bringItDown: {
+    key: "bringItDown", name: "Bring It Down!", tier: 3, patronage: "undivided",
+    prerequisites: "Common Lore (War) +10",
+    requirements: [
+      { type: "skill", key: "commonLore", value: 10, specialization: "War" }
+    ],
+    specialization: "", repeatable: false,
+    description: "В Короткой Команде против цели Размера 2+ каждые 20 пунктов предоставляемого бонуса к попаданию можно обменять на +1d10 Dmg по этой цели."
+  },
+  frontlineCommander: {
+    key: "frontlineCommander", name: "Frontline Commander", tier: 3, patronage: "khorne",
+    prerequisites: "Command +10",
+    requirements: [
+      { type: "skill", key: "command", value: 10, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Командир может перебрасывать Command, если до ближайшего врага ему не дальше, чем любому его подчинённому. В рукопашной может отдать одну Короткую Команду свободным действием или одну Детальную за полудействие."
+  },
+  fanOut: {
+    key: "fanOut", name: "Fan Out!", tier: 3, patronage: "slaanesh",
+    prerequisites: "Command +20, Reposition",
+    requirements: [
+      { type: "skill", key: "command", value: 20, specialization: "" },
+      { type: "talent", key: "reposition", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Сразу после бросков Инициативы успешный Command(P)+0 с обычными бонусами Слаженности даёт Reposition на этот бой числу членов отряда до количества Успехов."
+  },
+  intoTheJawsOfHell: {
+    key: "intoTheJawsOfHell", name: "Into the Jaws of Hell", tier: 3, patronage: "slaanesh",
+    prerequisites: "F 50, Iron Discipline",
+    requirements: [
+      { type: "characteristic", key: "fellowship", value: 50, specialization: "" },
+      { type: "talent", key: "ironDiscipline", value: 0, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "Пока персонаж сражается рядом с подчинёнными, они автоматически проходят тесты Морали, кроме вызванных им самим."
+  },
+  voiceOfGod: {
+    key: "voiceOfGod", name: "Voice of God", tier: 3, patronage: "khorne",
+    prerequisites: "Inf 60, Cor 60, Command +30",
+    requirements: [
+      { type: "resource", key: "infamy", value: 60, specialization: "" },
+      { type: "resource", key: "corruption", value: 60, specialization: "" },
+      { type: "skill", key: "command", value: 30, specialization: "" }
+    ],
+    specialization: "", repeatable: false,
+    description: "При Риске 4+ успешная Личная Команда может дать получателю 1 ОБ исключительно на Переброс, Усиление или Успех при её выполнении. Неиспользованное очко исчезает с окончанием Команды. Лимит применений за бой равен половине Inf.b с округлением вверх."
+  },
   // Пилот — Core, стр. 88.
   pedalToMetal: {
     key: "pedalToMetal", name: "Pedal to Metal", tier: 1, patronage: "slaanesh",
@@ -3166,7 +4135,7 @@ export const TALENTS = {
     repeatable: false,
 
     description:
-      "Персонажа значительно труднее опознать, описать или вспомнить по внешности."
+      "Попытки опознать персонажа, описать или вспомнить его внешность получают штраф –20 к тестам."
   },
 
   disturbingVoice: {
@@ -3182,7 +4151,7 @@ export const TALENTS = {
     repeatable: false,
 
     description:
-      "Зловещий голос помогает при запугивании, но мешает части обычных социальных взаимодействий."
+      "Даёт +10 к Intimidate и –10 к прочим социальным взаимодействиям с пугливыми персонажами."
   },
 
   deadeyeShot: {
@@ -3650,6 +4619,7 @@ export const TALENTS = {
     requirements: [],
 
     specialization: "",
+    grantSpecializations: ["All"],
 
     specializations: [
       "Sight",
@@ -4626,6 +5596,7 @@ export const TALENTS = {
     "prerequisites": "",
     "requirements": [],
     "specialization": "",
+    "grantSpecializations": ["Interrogate"],
     "repeatable": false,
     "description": "Даёт +10 на тесты сопротивления угрозам выбранной специализации.",
     "specializations": [

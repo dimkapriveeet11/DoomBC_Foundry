@@ -1,0 +1,101 @@
+<div class="form-group">
+  <label for="doombc-melee-min">{{localize "DOOMBC.Melee.MinLength"}}</label>
+  <input id="doombc-melee-min" name="minRange" type="number" step="1" min="0" value="{{minRange}}" required>
+</div>
+<div class="form-group">
+  <label for="doombc-melee-max">{{localize "DOOMBC.Melee.MaxLength"}}</label>
+  <input id="doombc-melee-max" name="maxRange" type="number" step="1" min="0" value="{{maxRange}}" required>
+</div>
+<div class="form-group">
+  <label for="doombc-melee-ready">{{localize "DOOMBC.Melee.WeaponReady"}}</label>
+  <input id="doombc-melee-ready" name="ready" type="checkbox" {{#if ready}}checked{{/if}}>
+</div>
+<div class="form-group">
+  <label for="doombc-melee-weapon-type">{{localize "DOOMBC.Melee.WeaponType.Label"}}</label>
+  <select id="doombc-melee-weapon-type" name="weaponType">
+    <option value="">{{localize "DOOMBC.Melee.WeaponType.Unspecified"}}</option>
+    {{#each types}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-melee-balance">{{localize "DOOMBC.Melee.Balance"}}</label>
+  <select id="doombc-melee-balance" name="balance">
+    <option value="">{{localize "DOOMBC.Melee.WeaponType.Unspecified"}}</option>
+    {{#each balances}}
+      <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group" hidden>
+  <label for="doombc-weapon-variant">{{localize "DOOMBC.WeaponType.VariantLabel"}}</label>
+  <select id="doombc-weapon-variant" name="variant" disabled></select>
+</div>
+{{#if sources}}
+<div class="form-group">
+  <label for="doombc-source-weapon">{{localize "DOOMBC.WeaponType.Source"}}</label>
+  <select id="doombc-source-weapon" name="sourceWeapon">
+    <option value="">{{localize "DOOMBC.WeaponType.Unselected"}}</option>
+    {{#each sources}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+  </select>
+</div>
+{{/if}}
+<div class="form-group">
+  <label for="doombc-grapple-only">{{localize "DOOMBC.WeaponType.GrappleOnly"}}</label>
+  <input id="doombc-grapple-only" name="grappleOnly" type="checkbox" {{#if grappleOnly}}checked{{/if}}>
+</div>
+<fieldset data-doombc-shield hidden disabled>
+  <legend>{{localize "DOOMBC.Melee.WeaponType.shield"}}</legend>
+  <div class="form-group">
+    <label for="doombc-shield-armor">{{localize "DOOMBC.TestCard.ShieldArmor"}}</label>
+    <input id="doombc-shield-armor" name="shieldArmor" type="number" min="0" step="1" value="{{shield.armor}}">
+  </div>
+  <div class="form-group">
+    <label for="doombc-shield-side">{{localize "DOOMBC.WeaponType.ShieldSide"}}</label>
+    <select id="doombc-shield-side" name="shieldSide">
+      <option value="right" {{#if shieldRight}}selected{{/if}}>{{localize "DOOMBC.Cover.Location.rightArm"}}</option>
+      <option value="left" {{#unless shieldRight}}selected{{/unless}}>{{localize "DOOMBC.Cover.Location.leftArm"}}</option>
+    </select>
+  </div>
+  <label class="checkbox"><input type="checkbox" name="shieldPrimitive" {{#if shield.primitive}}checked{{/if}}> Primitive</label>
+  <fieldset>
+    <legend>{{localize "DOOMBC.WeaponType.ShieldProtection"}}</legend>
+    {{#each shieldParts}}<label class="checkbox"><input type="checkbox" name="shieldProtection" value="{{id}}" {{#if ordinary}}checked{{/if}}> {{label}}</label>{{/each}}
+  </fieldset>
+  <fieldset>
+    <legend>{{localize "DOOMBC.WeaponType.ShieldDefensive"}}</legend>
+    {{#each shieldParts}}<label class="checkbox"><input type="checkbox" name="shieldDefensive" value="{{id}}" {{#if defensive}}checked{{/if}}> {{label}}</label>{{/each}}
+  </fieldset>
+</fieldset>
+<div class="form-group">
+  <label for="doombc-melee-tearing">Tearing</label>
+  <input id="doombc-melee-tearing" name="tearing" type="checkbox" {{#if tearing}}checked{{/if}}>
+</div>
+<div class="form-group">
+  <label for="doombc-melee-power-field">Power Field</label>
+  <input id="doombc-melee-power-field" name="powerField" type="checkbox" {{#if powerField}}checked{{/if}}>
+</div>
+<div class="form-group">
+  <label for="doombc-primary-grip">{{localize "DOOMBC.Grip.Primary"}}</label>
+  <select id="doombc-primary-grip" name="primaryGrip">
+    <option value="">{{localize "DOOMBC.Melee.WeaponType.Unspecified"}}</option>
+    {{#each grips}}<option value="{{id}}" {{#if primary}}selected{{/if}}>{{label}}</option>{{/each}}
+  </select>
+</div>
+<fieldset>
+  <legend>{{localize "DOOMBC.Grip.Alternatives"}}</legend>
+  {{#each grips}}
+    <label class="checkbox"><input type="checkbox" name="alternativeGrip" value="{{id}}" {{#if alternative}}checked{{/if}}> {{label}}</label>
+  {{/each}}
+</fieldset>
+{{#if maces}}
+<div class="form-group">
+  <label for="doombc-mordhau-profile">{{localize "DOOMBC.Grip.MordhauProfile"}}</label>
+  <select id="doombc-mordhau-profile" name="mordhauProfile">
+    <option value="">{{localize "DOOMBC.Melee.WeaponType.Unspecified"}}</option>
+    {{#each maces}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+  </select>
+</div>
+{{/if}}
+{{{penetrationFields}}}

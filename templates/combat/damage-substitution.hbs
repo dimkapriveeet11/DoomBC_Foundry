@@ -1,0 +1,7 @@
+<div class="form-group">
+  <label for="doombc-damage-substitution">{{localize "DOOMBC.Damage.UseSuccesses" successes=successes}}</label>
+  <select id="doombc-damage-substitution" name="die">
+    <option value="">{{localize "DOOMBC.Damage.KeepDice"}}</option>
+    {{#each choices}}<option value="{{value}}">{{label}}</option>{{/each}}
+  </select>
+</div>

@@ -1,3 +1,6 @@
+import { startingAbilitiesField } from "./starting-ability-fields.js";
+import { startingEquipmentField } from "./starting-equipment-fields.js";
+
 const {
   NumberField,
   StringField
@@ -8,6 +11,8 @@ export class DoomBCSubraceData
 
   static defineSchema() {
     return {
+      startingAbilities: startingAbilitiesField(),
+      startingEquipment: startingEquipmentField(),
       parentRace: new StringField({
         required: true,
         nullable: false,

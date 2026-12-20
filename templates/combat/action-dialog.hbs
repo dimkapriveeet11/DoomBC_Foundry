@@ -1,0 +1,46 @@
+<div class="form-group">
+  <label for="doombc-combat-action-kind">{{localize "DOOMBC.CombatActions.Cost"}}</label>
+  <select id="doombc-combat-action-kind" name="kind">
+    {{#each kinds}}
+      <option value="{{kind}}">{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+{{#if movementFollowUp}}
+  <p class="hint">{{localize "DOOMBC.CombatActions.MovementFollowUpHint"}}</p>
+{{/if}}
+{{#if multiTurn}}
+  <fieldset class="doombc-multi-turn-fields" hidden disabled>
+    <legend>{{localize "DOOMBC.CombatActions.OngoingSettings"}}</legend>
+    <div class="form-group">
+      <label for="doombc-action-name">{{localize "DOOMBC.CombatActions.OngoingName"}}</label>
+      <input id="doombc-action-name" type="text" name="actionName">
+    </div>
+    <div class="form-group">
+      <label for="doombc-action-turns">{{localize "DOOMBC.CombatActions.OngoingTurns"}}</label>
+      <input id="doombc-action-turns" type="number" name="turns" min="2" step="1" value="2" required>
+    </div>
+    <fieldset data-doombc-long-fields hidden disabled>
+      <label class="checkbox">
+        <input type="checkbox" name="requiresTest">
+        {{localize "DOOMBC.CombatActions.OngoingFinalTest"}}
+      </label>
+    </fieldset>
+    <fieldset data-doombc-extended-fields hidden disabled>
+      <div class="form-group">
+        <label for="doombc-action-interval">{{localize "DOOMBC.CombatActions.OngoingInterval"}}</label>
+        <input id="doombc-action-interval" type="number" name="testEvery" min="1" step="1" value="1" required>
+        <p class="hint">{{localize "DOOMBC.CombatActions.OngoingIntervalHint"}}</p>
+      </div>
+    </fieldset>
+  </fieldset>
+{{/if}}
+<fieldset class="doombc-combat-action-types">
+  <legend>{{localize "DOOMBC.CombatActions.Types"}}</legend>
+  {{#each types}}
+    <label class="checkbox">
+      <input type="checkbox" name="types" value="{{type}}">
+      {{label}}
+    </label>
+  {{/each}}
+</fieldset>

@@ -1,0 +1,17 @@
+<div class="form-group">
+  <label for="doombc-flight-transition">{{localize "DOOMBC.CombatActions.FlightDestination"}}</label>
+  <select id="doombc-flight-transition" name="transition">
+    {{#each options}}
+      <option value="{{index}}" data-elevation="{{elevation}}">{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+{{#if token}}
+  <div class="form-group">
+    <label for="doombc-flight-elevation">{{localize "DOOMBC.CombatActions.FlightTokenElevation"}}</label>
+    <div class="form-fields">
+      <input id="doombc-flight-elevation" name="elevation" type="number" step="any" required>
+    </div>
+    <p class="hint">{{localize "DOOMBC.CombatActions.FlightTokenElevationHint"}}</p>
+  </div>
+{{/if}}

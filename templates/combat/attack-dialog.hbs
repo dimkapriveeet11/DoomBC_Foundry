@@ -1,0 +1,131 @@
+<div class="form-group">
+  <label for="doombc-attack-target">{{localize "DOOMBC.Attack.Target"}}</label>
+  <select id="doombc-attack-target" name="target" required>
+    <option value="">{{localize "DOOMBC.Attack.SelectTarget"}}</option>
+    {{#each targets}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-attack-type">{{localize "DOOMBC.Attack.Type"}}</label>
+  <select id="doombc-attack-type" name="type">
+    <option value="melee">{{localize "DOOMBC.Attack.Melee"}}</option>
+    <option value="ranged">{{localize "DOOMBC.Attack.Ranged"}}</option>
+    <option value="rangedInMelee">{{localize "DOOMBC.Attack.RangedInMelee"}}</option>
+    <option value="single">{{localize "DOOMBC.Shooting.FireWeapon"}}</option>
+    <option value="singleInMelee">{{localize "DOOMBC.Shooting.FireInMelee"}}</option>
+    {{#if thrownWeapons}}<option value="reverseThrow">{{localize "DOOMBC.Grip.Throw"}}</option>{{/if}}
+  </select>
+</div>
+<fieldset data-doombc-melee hidden disabled>
+  <div class="form-group">
+    <label for="doombc-melee-base">{{localize "DOOMBC.Melee.AttackBase"}}</label>
+    <select id="doombc-melee-base" name="meleeBase">
+      {{#each meleeBases}}
+        <option value="{{id}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-melee-weapon">{{localize "DOOMBC.Melee.Weapon"}}</label>
+    <select id="doombc-melee-weapon" name="meleeWeapon">
+      <option value="">{{localize "DOOMBC.Melee.ManualWeapon"}}</option>
+      {{#each meleeWeapons}}
+        <option value="{{id}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-melee-maneuver">{{localize "DOOMBC.Maneuver.Label"}}</label>
+    <select id="doombc-melee-maneuver" name="maneuver">
+      {{#each maneuvers}}
+        <option value="{{id}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-melee-length">{{localize "DOOMBC.Melee.Length"}}</label>
+    <input id="doombc-melee-length" name="length" type="number" step="1" min="0">
+  </div>
+<div class="form-group">
+  <label for="doombc-melee-location">{{localize "DOOMBC.WeaponType.Called"}}</label>
+  <select id="doombc-melee-location" name="location">
+    <option value="">{{localize "DOOMBC.WeaponType.Unselected"}}</option>
+    {{#each locations}}<option value="{{id}}">{{label}}</option>{{/each}}
+  </select>
+</div>
+<div class="form-group" hidden>
+  <label for="doombc-rapier-precision">{{localize "DOOMBC.WeaponType.RapierPrecision"}}</label>
+  <input id="doombc-rapier-precision" type="checkbox" name="rapierPrecision" disabled>
+</div>
+<div class="form-group" hidden>
+  <label for="doombc-target-against-wall">{{localize "DOOMBC.WeaponType.AgainstWall"}}</label>
+  <input id="doombc-target-against-wall" type="checkbox" name="targetAgainstWall" disabled>
+</div>
+</fieldset>
+{{#if thrownWeapons}}
+<fieldset data-doombc-thrown hidden disabled>
+  <div class="form-group">
+    <label for="doombc-thrown-weapon">{{localize "DOOMBC.Melee.Weapon"}}</label>
+    <select id="doombc-thrown-weapon" name="thrownWeapon">
+      {{#each thrownWeapons}}<option value="{{id}}">{{label}}</option>{{/each}}
+    </select>
+  </div>
+</fieldset>
+{{/if}}
+<fieldset data-doombc-shooting hidden disabled>
+  <div class="form-group">
+    <label for="doombc-fire-mode">{{localize "DOOMBC.Shooting.FireMode"}}</label>
+    <select id="doombc-fire-mode" name="mode">
+      {{#each fireModes}}
+        <option value="{{id}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-shot-weapon">{{localize "DOOMBC.Shooting.Weapon"}}</label>
+    <select id="doombc-shot-weapon" name="weapon">
+      <option value="">{{localize "DOOMBC.Shooting.Manual"}}</option>
+      {{#each weapons}}
+        <option value="{{id}}" data-range="{{range}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </div>
+  <div class="form-group" data-doombc-manual-rate hidden>
+    <label for="doombc-shot-rate">{{localize "DOOMBC.Shooting.ManualRate"}}</label>
+    <input id="doombc-shot-rate" name="rate" type="number" step="1" min="1" required disabled>
+  </div>
+  {{#if gm}}
+  <div class="form-group" data-doombc-burst-override hidden>
+    <label for="doombc-burst-override">{{localize "DOOMBC.Shooting.AllowDistantTargets"}}</label>
+    <input id="doombc-burst-override" name="allowDistantTargets" type="checkbox" disabled>
+  </div>
+  {{/if}}
+</fieldset>
+<fieldset data-doombc-ranged-distance hidden disabled>
+  <div class="form-group">
+    <label for="doombc-ranged-location">{{localize "DOOMBC.WeaponType.Called"}}</label>
+    <select id="doombc-ranged-location" name="rangedLocation">
+      <option value="">{{localize "DOOMBC.WeaponType.Unselected"}}</option>
+      {{#each locations}}<option value="{{id}}">{{label}}</option>{{/each}}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="doombc-location-area">{{localize "DOOMBC.HitLocation.Area"}}</label>
+    <input id="doombc-location-area" type="checkbox" name="area">
+  </div>
+  <div class="form-group" data-doombc-manual-range>
+    <label for="doombc-attack-range">{{localize "DOOMBC.Shooting.RangeMetres"}}</label>
+    <input id="doombc-attack-range" name="range" type="number" step="any" min="0">
+  </div>
+  <div class="form-group">
+    <label for="doombc-attack-distance">{{localize "DOOMBC.Shooting.DistanceMetres"}}</label>
+    <input id="doombc-attack-distance" name="distance" type="number" step="any" min="0"
+      placeholder="{{localize "DOOMBC.Shooting.MapDistance"}}">
+  </div>
+</fieldset>
+<div class="form-group">
+  <label for="doombc-attack-modifier">{{localize "DOOMBC.Attack.Modifier"}}</label>
+  <input id="doombc-attack-modifier" name="modifier" type="number" step="1" value="0" required>
+</div>

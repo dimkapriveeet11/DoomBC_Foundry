@@ -1,6 +1,7 @@
 import { logger } from "../core/logger.js";
+import { getStartingAbilities } from "./starting-abilities.js";
 
-export async function setStartingExperience(actor, amount) {
+export async function setStartingExperience(actor, amount, { applyFastLearner = false } = {}) {
   if (!actor || actor.documentName !== "Actor") {
     throw new Error(
       "DoomBC | setStartingExperience: Actor не найден."
@@ -13,13 +14,18 @@ export async function setStartingExperience(actor, amount) {
     );
   }
 
-  const xp = Number(amount);
+  const baseXP = Number(amount);
 
-  if (!Number.isInteger(xp) || xp < 0) {
+  if (!Number.isInteger(baseXP) || baseXP < 0) {
     throw new Error(
       `DoomBC | Недопустимое количество стартового XP: ${amount}`
     );
   }
+
+  const fastLearner = applyFastLearner && getStartingAbilities(actor).grants.find(
+    grant => grant.type === "trait" && grant.key === "fastLearner"
+  );
+  const xp = baseXP + Math.round(baseXP * (fastLearner?.value ?? 0) / 100);
 
   const spent = Number(
     actor.system.experience.spent ?? 0

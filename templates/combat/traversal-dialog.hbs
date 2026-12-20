@@ -1,0 +1,17 @@
+<div class="form-group">
+  <label for="doombc-traversal-variant">{{localize "DOOMBC.CombatActions.TraversalChoose"}}</label>
+  <select id="doombc-traversal-variant" name="variant">
+    {{#each variants}}
+      <option value="{{value}}">{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+{{#if jump}}
+  <div class="form-group" data-doombc-run-up hidden>
+    <label for="doombc-traversal-run-up">{{localize "DOOMBC.CombatActions.JumpRunUpMeters"}}</label>
+    <div class="form-fields">
+      <input id="doombc-traversal-run-up" name="runUp" type="number" min="4" step="any" value="4" required disabled>
+    </div>
+    <p class="hint">{{localize "DOOMBC.CombatActions.JumpRunUpHint"}}</p>
+  </div>
+{{/if}}

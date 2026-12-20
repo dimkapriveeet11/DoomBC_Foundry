@@ -1,0 +1,22 @@
+{{#if weapons}}
+<div class="form-group">
+  <label for="doombc-parry-weapon">{{localize "DOOMBC.Melee.Weapon"}}</label>
+  <select id="doombc-parry-weapon" name="parryWeapon">
+    <option value="">{{localize "DOOMBC.Grip.ManualBalance"}}</option>
+    {{#each weapons}}<option value="{{id}}" {{#if blocked}}disabled{{/if}}>{{name}}</option>{{/each}}
+  </select>
+</div>
+{{/if}}
+<div class="form-group">
+  <label for="doombc-parry-balance">{{localize "DOOMBC.Evasion.Balance"}}</label>
+  <select id="doombc-parry-balance" name="balance" required>
+    <option value="">{{localize "DOOMBC.Evasion.ChooseBalance"}}</option>
+    {{#each balances}}
+      <option value="{{balance}}" {{#if blocked}}disabled{{/if}}>{{label}}</option>
+    {{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-parry-modifier">{{localize "DOOMBC.Attack.Modifier"}}</label>
+  <input id="doombc-parry-modifier" name="modifier" type="number" step="1" value="0" required>
+</div>

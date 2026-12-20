@@ -1,0 +1,31 @@
+<div class="form-group">
+  <label for="doombc-status-id">{{localize "DOOMBC.Status.Title"}}</label>
+  <select id="doombc-status-id" name="status">
+    {{#each statuses}}<option value="{{id}}">{{name}}{{#if active}} ✓{{/if}}</option>{{/each}}
+  </select>
+</div>
+<div class="form-group">
+  <label for="doombc-status-unit">{{localize "DOOMBC.Status.Duration"}}</label>
+  <div class="form-fields">
+    <select id="doombc-status-unit" name="unit">
+      <option value="">{{localize "DOOMBC.Status.Indefinite"}}</option>
+      <option value="turn">{{localize "DOOMBC.Status.Turns"}}</option>
+      <option value="round">{{localize "DOOMBC.Status.Rounds"}}</option>
+    </select>
+    <input name="duration" type="number" value="1" min="1" step="1" required aria-label="{{localize 'DOOMBC.Status.Duration'}}">
+  </div>
+</div>
+<div class="form-group">
+  <label for="doombc-status-fatigue">{{localize "DOOMBC.Status.Fatigue"}}</label>
+  <div class="form-fields">
+    <input id="doombc-status-fatigue" name="fatigue" type="number" min="0" step="1" value="{{fatigue}}" required>
+    <span>{{localize "DOOMBC.Status.Threshold" threshold=threshold}}</span>
+  </div>
+</div>
+<div class="form-group">
+  <label for="doombc-status-blood-loss">{{localize "DOOMBC.Bleeding.Loss"}}</label>
+  <div class="form-fields">
+    <input id="doombc-status-blood-loss" name="bloodLoss" type="number" min="0" step="1" value="{{bloodLoss}}" required>
+    <span>{{localize "DOOMBC.Bleeding.Limit" limit=bloodLossLimit}}</span>
+  </div>
+</div>

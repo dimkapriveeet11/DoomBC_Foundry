@@ -1,3 +1,7 @@
+import { ADVANCEMENT_MODES, SELECTABLE_APTITUDES } from "./aptitudes.js";
+import { startingAbilitiesField } from "./starting-ability-fields.js";
+import { psykerBindingField, startingCreditsField } from "./starting-profile-fields.js";
+
 const {
   ArrayField,
   BooleanField,
@@ -136,8 +140,16 @@ export class DoomBCCharacterData
 
   static defineSchema() {
     return {
+      isMinion: new BooleanField({ required: true, nullable: false, initial: false }),
+      isChaosAligned: new BooleanField({ required: true, nullable: false, initial: true }),
+      divineProtectionLore: new StringField({ required: true, nullable: false, initial: "" }),
+      startingPsyRating: new NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
+      psykerBinding: psykerBindingField(),
       ageYears: new NumberField({
         required: true, nullable: true, integer: true, min: 0, initial: null
+      }),
+      coverUpCells: new NumberField({
+        required: true, nullable: false, integer: true, min: 0, initial: 0
       }),
 
       characteristics: new SchemaField({
@@ -195,6 +207,23 @@ export class DoomBCCharacterData
         })
       }),
 
+      advancementMode: new StringField({
+        required: true,
+        nullable: false,
+        choices: Object.keys(ADVANCEMENT_MODES),
+        initial: "patronage"
+      }),
+
+      aptitudes: new ArrayField(
+        new StringField({ required: true, nullable: false, choices: SELECTABLE_APTITUDES }),
+        { required: true, nullable: false, initial: [] }
+      ),
+
+      aptitudeChangeStories: new ArrayField(
+        new StringField({ required: true, nullable: false, blank: false }),
+        { required: true, nullable: false, initial: [] }
+      ),
+
       patronage: new StringField({
         required: true,
         nullable: false,
@@ -208,6 +237,7 @@ export class DoomBCCharacterData
       }),
 
       experience: new SchemaField({
+        startingCredits: startingCreditsField(),
         total: new NumberField({
           required: true,
           nullable: false,
@@ -235,6 +265,8 @@ export class DoomBCCharacterData
       }),
 
       creation: new SchemaField({
+        startingAbilityPlan: startingAbilitiesField(null),
+
         active: new BooleanField({
           required: true,
           nullable: false,

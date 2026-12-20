@@ -1,0 +1,97 @@
+.doombc-test-card {
+  --test-accent: currentColor;
+  --test-rule: color-mix(in srgb, currentColor 21%, transparent);
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid var(--test-rule);
+  border-inline-start: 3px solid var(--test-accent);
+  border-radius: 0.3rem;
+  padding: 0.65rem 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.doombc-test-card--success {
+  --test-accent: #50785b;
+}
+
+.doombc-test-card--failure {
+  --test-accent: #a45b54;
+}
+
+.doombc-test-card :is(h3, h4, p, dl, dd) {
+  margin: 0;
+}
+
+.doombc-test-card__header h3 {
+  border: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.doombc-test-card__subject,
+.doombc-test-card__outcome,
+.doombc-test-card__part-outcome,
+.doombc-test-card__note {
+  font-size: 0.82rem;
+}
+
+.doombc-test-card__outcome {
+  font-weight: 700;
+}
+
+.doombc-test-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  padding-block: 0.35rem;
+  border-block: 1px solid var(--test-rule);
+  font-variant-numeric: tabular-nums;
+}
+
+.doombc-test-card__metrics > div {
+  flex: 1 1 3.5rem;
+}
+
+.doombc-test-card__metrics dt,
+.doombc-test-card__details {
+  font-size: 0.75rem;
+}
+
+.doombc-test-card__metrics dd {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.doombc-test-card__details summary {
+  cursor: pointer;
+}
+
+.doombc-test-card__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.18rem;
+}
+
+.doombc-test-card__rows dd {
+  text-align: end;
+}
+
+.doombc-test-card__limiting {
+  font-weight: 700;
+}
+
+.doombc-test-card__section {
+  border-block-start: 1px solid var(--test-rule);
+  padding-block-start: 0.4rem;
+}
+
+.doombc-test-card__section h4 {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.doombc-test-card__section .doombc-test-card__metrics {
+  border: 0;
+  padding-block-end: 0;
+}

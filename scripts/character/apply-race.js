@@ -1,4 +1,6 @@
 import { logger } from "../core/logger.js";
+import { getCoreProfile } from "../data/core-character-profiles.js";
+import { configureSpliceRace } from "../data/splice-adaptations.js";
 
 const CHARACTERISTIC_KEYS = [
   "weaponSkill",
@@ -12,7 +14,7 @@ const CHARACTERISTIC_KEYS = [
   "fellowship"
 ];
 
-export async function applyRace(actor, race) {
+export async function applyRace(actor, race, { adaptations } = {}) {
   if (!actor || actor.documentName !== "Actor") {
     throw new Error(
       "DoomBC | applyRace: Actor не найден."
@@ -25,18 +27,29 @@ export async function applyRace(actor, race) {
     );
   }
 
-  if (
+  const profile = typeof race === "string" ? getCoreProfile("race", race) : null;
+  if (!profile && (
     !race ||
     race.documentName !== "Item" ||
     race.type !== "race"
-  ) {
+  )) {
     throw new Error(
       "DoomBC | applyRace: Race Item не найден."
     );
   }
 
-  const raceData = race.system.toObject();
+  if (race === "splice") {
+    configureSpliceRace(profile, adaptations);
+  } else if (adaptations !== undefined) {
+    throw new Error("DoomBC | Адаптации выбираются у профиля Сплайса.");
+  }
+
+  const raceData = profile?.system ?? race.system.toObject();
   const updateData = {};
+
+  if (race === "replicant" && actor.flags?.doombc?.replicantLifespan == null) {
+    updateData["flags.doombc.replicantLifespan"] = (await new Roll("15+1d5").evaluate()).total;
+  }
 
   for (const key of CHARACTERISTIC_KEYS) {
     updateData[
@@ -70,7 +83,7 @@ export async function applyRace(actor, race) {
   }
 
   // Добавляем выбранную Race Item внутрь Actor.
-  const embeddedRaceData = race.toObject();
+  const embeddedRaceData = profile ?? race.toObject();
 
   delete embeddedRaceData._id;
   delete embeddedRaceData.folder;
@@ -79,8 +92,7 @@ export async function applyRace(actor, race) {
 
   embeddedRaceData.flags ??= {};
   embeddedRaceData.flags.doombc ??= {};
-  embeddedRaceData.flags.doombc.sourceUuid =
-    race.uuid;
+  if (!profile) embeddedRaceData.flags.doombc.sourceUuid = race.uuid;
 
   await actor.createEmbeddedDocuments(
     "Item",
@@ -88,7 +100,7 @@ export async function applyRace(actor, race) {
   );
 
   logger.info(
-    `Race applied: ${race.name} → ${actor.name}`
+    `Race applied: ${embeddedRaceData.name} → ${actor.name}`
   );
 
   logger.debug(

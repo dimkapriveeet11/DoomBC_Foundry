@@ -1,4 +1,6 @@
 import { logger } from "../core/logger.js";
+import { getActorCoreSubrace } from "../data/core-subraces.js";
+import { getPatronageLock } from "./set-patronage.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -153,6 +155,7 @@ export async function confirmAspirations(actor) {
       Number(aspiration.system.wounds ?? 0);
   }
 
+  if (getActorCoreSubrace(actor)?.key === "pariah") corruptionChange = 0;
   const updateData = {};
 
   for (const key of CHARACTERISTICS) {
@@ -217,6 +220,12 @@ export async function confirmAspirations(actor) {
   updateData[
     "system.creation.step"
   ] = "patronage";
+
+  const lock = getPatronageLock(actor);
+  if (lock) {
+    updateData["system.patronage"] = lock.patronage;
+    updateData["system.patronageStereotype"] = "";
+  }
 
   await actor.update(updateData);
 

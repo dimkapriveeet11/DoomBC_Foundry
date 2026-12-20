@@ -1,8 +1,10 @@
 import { logger } from "../core/logger.js";
 
 import {
+  assertAdvancementReady,
   getCharacteristicAdvancementCostDetails
 } from "./advancement-costs.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -29,13 +31,7 @@ function validateActor(actor) {
     );
   }
 
-  if (
-    !actor.system.creation.completed.patronage
-  ) {
-    throw new Error(
-      "DoomBC | Сначала необходимо завершить выбор Покровительства."
-    );
-  }
+  assertAdvancementReady(actor);
 }
 
 export function getAvailableExperience(
@@ -61,7 +57,10 @@ export async function purchaseCharacteristicAdvancement(
   characteristic
 ) {
   validateActor(actor);
+  return withAdvancementUpdate(actor, () => performCharacteristicPurchase(actor, characteristic));
+}
 
+async function performCharacteristicPurchase(actor, characteristic) {
   const key =
     String(characteristic ?? "")
       .trim();

@@ -1,0 +1,32 @@
+<div class="form-group">
+  <label>{{localize "DOOMBC.Armor.Pen"}}</label>
+  <div class="form-fields"><input name="pen" type="number" min="0" step="1" value="{{pen}}" required aria-label="{{localize 'DOOMBC.Armor.Pen'}}"></div>
+</div>
+<div class="form-group">
+  <label>{{localize "DOOMBC.Armor.DamageType"}}</label>
+  <div class="form-fields"><select name="damageType" aria-label="{{localize 'DOOMBC.Armor.DamageType'}}">
+    {{#each types}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{id}}</option>{{/each}}
+  </select></div>
+</div>
+<div class="form-group"><label><input name="primitive" type="checkbox" {{checked primitive}}> {{localize "DOOMBC.Armor.primitive"}}</label></div>
+<div class="form-group"><label><input name="razorSharp" type="checkbox" {{checked razorSharp}}> {{localize "DOOMBC.Armor.RazorSharp"}}</label></div>
+{{#if weaponProfile}}
+<fieldset>
+  <legend>{{localize "DOOMBC.Damage.Profile"}}</legend>
+  <div class="form-group"><label for="doombc-weapon-damage-formula">{{localize "DOOMBC.Damage.Formula"}}</label>
+    <input id="doombc-weapon-damage-formula" name="damageFormula" type="text" value="{{formula}}" placeholder="1d10+3" maxlength="100"></div>
+  <div class="form-group"><label for="doombc-weapon-proven">{{localize "DOOMBC.Damage.Proven"}}</label>
+    <input id="doombc-weapon-proven" name="proven" type="number" value="{{proven}}" min="0" max="10" step="1"></div>
+  <div class="form-group"><label for="doombc-weapon-felling">{{localize "DOOMBC.Damage.Felling"}}</label>
+    <input id="doombc-weapon-felling" name="felling" type="number" value="{{felling}}" min="0" step="1"></div>
+  <div class="form-group"><label for="doombc-weapon-concussive">{{localize "DOOMBC.Damage.Concussive"}}</label>
+    <input id="doombc-weapon-concussive" name="concussive" type="number" value="{{concussive}}" step="1"></div>
+  <div class="form-group"><label><input name="shocking" type="checkbox" {{checked shocking}}> {{localize "DOOMBC.Damage.Shocking"}}</label></div>
+  {{#if ranged}}
+  <div class="form-group"><label><input name="accurate" type="checkbox" {{checked accurate}}> {{localize "DOOMBC.Damage.Accurate"}}</label></div>
+  <div class="form-group"><label><input name="damageTearing" type="checkbox" {{checked tearing}}> {{localize "DOOMBC.Damage.Tearing"}}</label></div>
+  {{else}}
+  <div class="form-group"><label><input name="contained" type="checkbox" {{checked contained}}> {{localize "DOOMBC.Damage.Contained"}}</label></div>
+  {{/if}}
+</fieldset>
+{{/if}}

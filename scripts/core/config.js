@@ -1,3 +1,5 @@
+export const agilityFlyerFormula = "A.b×2";
+
 export const DOOMBC = {
   id: "doombc",
   name: "DoomBC for Foundry",

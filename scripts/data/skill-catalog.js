@@ -98,6 +98,16 @@ export const SKILLS = {
     canUseUntrained: true
   },
 
+  hypnoProgramming: {
+    key: "hypnoProgramming",
+    name: "Hypno-Programming",
+    characteristic: "willpower",
+    patronage: "undivided",
+    group: false,
+    canUseUntrained: false,
+    requiresGrant: true
+  },
+
   interrogate: {
     key: "interrogate",
     name: "Interrogate",
