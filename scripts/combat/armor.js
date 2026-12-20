@@ -2,7 +2,7 @@ import { getCharacteristicValue } from "../character/talent-prerequisites.js";
 import { getSpaceMarineFlag } from "../character/space-marine.js";
 import { getRatedTrait, hasTrait } from "../character/traits.js";
 import { hasBrokenChains } from "../character/psy-rating.js";
-import { armorPresets } from "../data/combat-armor-presets.js";
+import { armorPresets, warpforgedArmorAP } from "../data/combat-armor-presets.js";
 import { getCoverArmor } from "./cover.js";
 import { damageTypes } from "./damage-profile.js";
 import { hitLocations } from "./hit-locations.js";
@@ -21,10 +21,12 @@ export function getArmorProfile(item) {
   const properties = equipment.armorProperties ?? preset?.[1] ?? [];
   const locked = equipment.fused === true || equipment.naturalArmour === true;
   const equipped = locked || (equipment.equipped ?? (item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor"));
+  const fixedAP = equipment.warpforged === true ? warpforgedArmorAP : null;
   return { equipped: equipped === true, locked, natural: equipment.naturalArmour === true,
+    ...(fixedAP !== null && { fixedAP }),
     quality: equipment.quality ?? "common", properties: armorProperties.filter(property => properties.includes?.(property)),
     points: Object.fromEntries(hitLocations.map(location => {
-      const value = points[location] ?? points[armorSlots[location]];
+      const value = fixedAP ?? points[location] ?? points[armorSlots[location]];
       return [location, nonnegative(value) ? value : 0];
     })) };
 }
@@ -36,6 +38,9 @@ export async function setArmorProfile(item, { points, equipped, properties } = {
       (properties.includes("hard") && properties.includes("soft"))) fail("InvalidProfile");
   const current = getArmorProfile(item);
   if (current.locked && !equipped) fail("Locked");
+  if (current.fixedAP !== undefined && hitLocations.some(location => points[location] !== current.fixedAP)) {
+    fail("WarpforgedAP");
+  }
   if (equipped && !current.equipped && item.actor && (hasTrait(item.actor, "fleshmetalBody") ||
       (properties.includes("hard") && hasBrokenChains(item.actor)))) fail("CannotWear");
   if (equipped && properties.includes("hard") && Array.from(item.actor?.items ?? []).some(other => {

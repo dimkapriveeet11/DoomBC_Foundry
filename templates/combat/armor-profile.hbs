@@ -11,7 +11,7 @@
     <legend>{{localize "DOOMBC.Armor.BaseAP"}}</legend>
     {{#each locations}}
     <div class="form-group"><label for="doombc-armor-{{../id}}-{{id}}">{{label}}</label>
-      <div class="form-fields"><input id="doombc-armor-{{../id}}-{{id}}" name="{{id}}" type="number" value="{{ap}}" min="0" step="1" required></div>
+      <div class="form-fields"><input id="doombc-armor-{{../id}}-{{id}}" name="{{id}}" type="number" value="{{ap}}" min="0" step="1" {{#if ../fixedAP}}readonly{{else}}required{{/if}}></div>
     </div>
     {{/each}}
   </fieldset>

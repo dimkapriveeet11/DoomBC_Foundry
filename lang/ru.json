@@ -294,6 +294,7 @@
   "DOOMBC.Armor.Permission": "Нужны права владельца предмета брони.",
   "DOOMBC.Armor.InvalidProfile": "Укажите АР и допустимые свойства брони.",
   "DOOMBC.Armor.Locked": "Эту броню нельзя снять.",
+  "DOOMBC.Armor.WarpforgedAP": "Базовый АР Закалённых Варпом Лат равен 12.",
   "DOOMBC.Armor.CannotWear": "Персонаж не может надеть эту броню.",
   "DOOMBC.Armor.HardOverlap": "Два жёстких доспеха не могут закрывать одну зону.",
   "DOOMBC.Armor.InvalidHit": "Проверьте место попадания, Pen и введённый урон.",

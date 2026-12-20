@@ -377,7 +377,9 @@ const smith = cultCharacter("undivided");
 smith.items.push(skill("techUse", 10), skill("forbiddenLore", 0, "Daemons"),
   skill("trade", 0, "Armourer"), skill("trade", 0, "Weaponsmith"));
 const powerArmor = { type: "armor", name: "Power Armour Mk IV", id: "original-plate", flags: {
-  doombc: { startingEquipmentSlot: "powerArmor", equipment: { rarity: 3, quality: "best", quantity: 1 } }
+  doombc: { startingEquipmentSlot: "powerArmor", equipment: {
+    rarity: 3, quality: "best", quantity: 1, armorPoints: { torso: 9, leftArm: 6 }
+  } }
 } };
 smith.items.push(powerArmor);
 const smithQuote = quote(smith, "warpsmith");
@@ -417,7 +419,7 @@ assert.equal(smith.items.filter(item => item.name === "Omnissiah Axe").length, 1
 assert.equal(smith.items.filter(item => item.type === "armor").length, 1);
 assert.deepEqual(powerArmor.flags.doombc.equipment, {
   rarity: 3, quality: "best", quantity: 1, warpforged: true, fused: true, fullCoverage: true, exchangeable: false,
-  armorPoints: { head: 12, arms: 12, body: 12, legs: 12 }
+  armorPoints: { head: 12, arms: 12, body: 12, legs: 12, torso: 12, leftArm: 12 }
 });
 
 const newSmith = cultCharacter("undivided");

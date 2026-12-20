@@ -1,3 +1,5 @@
+export const warpforgedArmorAP = 12;
+
 // DoomBC Core, pp. 228–230 and 233–234. Values are head, body, arms and legs.
 export const armorPresets = Object.freeze({
   "jack chains": [[0, 0, 4, 4], ["conductive", "hard", "primitive", "rods"]],

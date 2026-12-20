@@ -5,6 +5,8 @@ import {
   matchesEquipmentVariant
 } from "../data/core-archetype-equipment.js";
 import { coreGear, marineArmor, marineWeapons } from "../data/core-starting-equipment.js";
+import { warpforgedArmorAP } from "../data/combat-armor-presets.js";
+import { hitLocations } from "../combat/hit-locations.js";
 import { applyWarpTalonSuit, getWarpTalonSuitItems, hasWarpTalonSuit, warpTalonSuitEquipment } from "./elite-equipment.js";
 import { withAdvancementUpdate } from "./advancement-update.js";
 import { getStartingResourceDetails, isCreatingCharacter, startingResourceUpdate } from "./starting-resources.js";
@@ -125,9 +127,14 @@ function hasWarpforgedPlate(actor) {
 }
 
 function warpforgedEquipment(equipment) {
+  const armorPoints = { head: warpforgedArmorAP, arms: warpforgedArmorAP, body: warpforgedArmorAP, legs: warpforgedArmorAP };
+  // Foundry merges flags when upgrading existing armor. Replace any saved per-location overrides too.
+  for (const location of hitLocations) {
+    if (Object.hasOwn(equipment?.armorPoints ?? {}, location)) armorPoints[location] = warpforgedArmorAP;
+  }
   return {
     ...equipment, warpforged: true, fused: true, fullCoverage: true, exchangeable: false,
-    armorPoints: { head: 12, arms: 12, body: 12, legs: 12 }
+    armorPoints
   };
 }
 

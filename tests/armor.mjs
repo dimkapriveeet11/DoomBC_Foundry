@@ -60,4 +60,13 @@ await setArmorProfile(vest, { points, equipped: false, properties: ["hard"] });
 await setArmorProfile(spare, { points, equipped: true, properties: ["hard"] });
 assert.equal(resolveHitProtection(actor, { location: "head" }, { primitive: true }).worn, 13);
 await assert.rejects(setArmorProfile(spare, { points, equipped: true, properties: ["hard", "soft"] }), /InvalidProfile/);
+const warpforged = item("Power Armour Mk IV", {
+  warpforged: true, fused: true,
+  armorPoints: { head: 12, body: 12, arms: 12, legs: 12, torso: 9, leftArm: 6 }
+});
+const warpforgedProfile = getArmorProfile(warpforged);
+assert.deepEqual(Object.values(warpforgedProfile.points), [12, 12, 12, 12, 12, 12]);
+assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 12);
+await assert.rejects(setArmorProfile(warpforged, { points, equipped: true, properties: ["hard"] }), /WarpforgedAP/);
+assert.deepEqual(await setArmorProfile(warpforged, warpforgedProfile), warpforgedProfile);
 console.log("Armor profiles, layers, traits, Pen, precise locations, material properties and breach thresholds passed");
