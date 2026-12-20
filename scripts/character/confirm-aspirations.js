@@ -1,6 +1,8 @@
 import { logger } from "../core/logger.js";
 import { getActorCoreSubrace } from "../data/core-subraces.js";
 import { getPatronageLock } from "./set-patronage.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -78,6 +80,10 @@ export async function confirmAspirations(actor) {
     );
   }
 
+  return withAdvancementUpdate(actor, () => applyAspirations(actor));
+}
+
+async function applyAspirations(actor) {
   if (actor.system.creation.step !== "aspiration") {
     throw new Error(
       `DoomBC | Нельзя подтверждать Стремления на этапе "${actor.system.creation.step}".`
@@ -156,7 +162,7 @@ export async function confirmAspirations(actor) {
   }
 
   if (getActorCoreSubrace(actor)?.key === "pariah") corruptionChange = 0;
-  const updateData = {};
+  const updateData = startingResourceUpdate(actor, { infamyChange, corruptionChange });
 
   for (const key of CHARACTERISTICS) {
     const change =
@@ -173,24 +179,6 @@ export async function confirmAspirations(actor) {
     updateData[
       `system.characteristics.${key}.modifier`
     ] = current + change;
-  }
-
-  if (infamyChange !== 0) {
-    updateData["system.infamy.value"] =
-      Math.max(
-        0,
-        Number(actor.system.infamy.value ?? 0) +
-          infamyChange
-      );
-  }
-
-  if (corruptionChange !== 0) {
-    updateData["system.corruption"] =
-      Math.max(
-        0,
-        Number(actor.system.corruption ?? 0) +
-          corruptionChange
-      );
   }
 
   if (woundsChange !== 0) {

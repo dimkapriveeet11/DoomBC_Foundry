@@ -1,6 +1,8 @@
 import { logger } from "../core/logger.js";
 import { getCoreProfile } from "../data/core-character-profiles.js";
 import { configureSpliceRace } from "../data/splice-adaptations.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 const CHARACTERISTIC_KEYS = [
   "weaponSkill",
@@ -27,6 +29,10 @@ export async function applyRace(actor, race, { adaptations } = {}) {
     );
   }
 
+  return withAdvancementUpdate(actor, () => selectRace(actor, race, adaptations));
+}
+
+async function selectRace(actor, race, adaptations) {
   const profile = typeof race === "string" ? getCoreProfile("race", race) : null;
   if (!profile && (
     !race ||
@@ -57,11 +63,9 @@ export async function applyRace(actor, race, { adaptations } = {}) {
     ] = raceData.characteristics[key] ?? 0;
   }
 
-  updateData["system.infamy.value"] =
-    raceData.infamy ?? 0;
-
-  updateData["system.corruption"] =
-    raceData.corruption ?? 0;
+  Object.assign(updateData, startingResourceUpdate(actor, {
+    race: profile ?? race, infamy: raceData.infamy ?? 0, corruption: raceData.corruption ?? 0
+  }));
 
   // Character Builder
   updateData["system.creation.completed.race"] = true;

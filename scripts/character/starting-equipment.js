@@ -6,6 +6,8 @@ import {
 } from "../data/core-archetype-equipment.js";
 import { coreGear, marineArmor, marineWeapons } from "../data/core-starting-equipment.js";
 import { applyWarpTalonSuit, getWarpTalonSuitItems, hasWarpTalonSuit, warpTalonSuitEquipment } from "./elite-equipment.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { getStartingResourceDetails, isCreatingCharacter, startingResourceUpdate } from "./starting-resources.js";
 
 const originTypes = ["race", "subrace", "archetype"];
 const inventoryTypes = ["gear", "weapon", "armor"];
@@ -61,8 +63,6 @@ const selectionKeys = [
   "marineArmor", "marineWeapon", "archetypeGear", "purchases", "upgrades", "freeUpgrades",
   "conversions", "exchanges"
 ];
-const confirming = new WeakSet();
-
 function assertCharacter(actor) {
   if (actor?.documentName !== "Actor" || actor.type !== "character") {
     throw new Error("DoomBC | Нужен Actor типа character.");
@@ -94,10 +94,11 @@ export function getStartingEquipment(actor) {
     uuid: grant.uuid, quantity: grant.quantity, slot: `origin:${origin.id}:${index + 1}`
   })));
   const tools = Object.entries(coreGear).map(([key, { name, rarity }]) => ({ uuid: `core:${key}`, name, rarity }));
+  const infamy = isCreatingCharacter(actor) ? getStartingResourceDetails(actor).infamy : actor.system.infamy?.value ?? 0;
   return {
     raceKit,
     archetypeGear: getCoreArchetypeEquipment(archetype?.key, { allowLegionWeapons: replicant }),
-    budget: Math.max(0, Math.floor((actor.system.infamy?.value ?? 0) / 10)) + (racialToolKits[raceKey]?.extraPoints ?? 0),
+    budget: Math.max(0, Math.floor(infamy / 10)) + (racialToolKits[raceKey]?.extraPoints ?? 0),
     grants,
     humanGear: tools,
     ...(raceKey === "ogryn" && { ogrynFitted: true }),
@@ -481,12 +482,9 @@ export async function planStartingEquipment(actor, selection = {}) {
 
 export async function confirmStartingEquipment(actor, selection) {
   assertCharacter(actor);
-  if (actor.system.creation?.completed?.equipment) return actor;
-  assertEquipmentStep(actor);
-  if (confirming.has(actor)) throw new Error("DoomBC | Дождитесь подтверждения стартового снаряжения.");
-
-  confirming.add(actor);
-  try {
+  return withAdvancementUpdate(actor, async () => {
+    if (actor.system.creation?.completed?.equipment) return actor;
+    assertEquipmentStep(actor);
     const savedPlan = actor.flags?.doombc?.startingEquipmentPlan;
     const plan = savedPlan ?? await planStartingEquipment(actor, selection);
     // Keep the accepted selection before issuing Items so a retry uses the same slots.
@@ -497,13 +495,12 @@ export async function confirmStartingEquipment(actor, selection) {
     if (hasWarpforgedPlate(actor)) await applyWarpforgedPlate(actor);
     if (hasWarpTalonSuit(actor)) await applyWarpTalonSuit(actor);
     await actor.update({
+      ...startingResourceUpdate(actor),
       "system.creation.completed.equipment": true,
       "system.creation.step": "complete",
       "system.creation.active": false,
       "flags.doombc.startingEquipmentPlan": null
     });
     return actor;
-  } finally {
-    confirming.delete(actor);
-  }
+  });
 }

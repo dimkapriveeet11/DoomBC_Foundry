@@ -2,20 +2,13 @@ import { logger } from "../core/logger.js";
 import { getCoreRaceKey } from "../data/core-character-profiles.js";
 import { getCoreSubrace, getCoreSubraceSource } from "../data/core-subraces.js";
 import { applyAbilityGrants } from "./starting-abilities.js";
-
-const applying = new WeakSet();
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 export async function applySubrace(actor, subrace, options) {
   if (!actor || actor.documentName !== "Actor") throw new Error("DoomBC | applySubrace: Actor не найден.");
   if (actor.type !== "character") throw new Error(`DoomBC | Actor "${actor.name}" не является character.`);
-  if (applying.has(actor)) throw new Error("DoomBC | Дождитесь применения субрасы.");
-
-  applying.add(actor);
-  try {
-    return await selectSubrace(actor, subrace, options);
-  } finally {
-    applying.delete(actor);
-  }
+  return withAdvancementUpdate(actor, () => selectSubrace(actor, subrace, options));
 }
 
 async function finishMutation(actor, core) {
@@ -71,7 +64,8 @@ async function selectSubrace(actor, subrace, options) {
   const corruptionBonus = Number(corruption);
   const updateData = {
     "system.experience.spent": spentXP + cost,
-    "system.corruption": currentCorruption + corruptionBonus
+    ...(creating ? startingResourceUpdate(actor, { corruptionChange: corruptionBonus, pariah: core?.key === "pariah" }) :
+      { "system.corruption": currentCorruption + corruptionBonus })
   };
   if (core?.key === "pariah") {
     updateData["system.corruption"] = 0;
@@ -105,6 +99,6 @@ async function selectSubrace(actor, subrace, options) {
 
   logger.info(`Subrace applied: ${source.name} -> ${actor.name}`);
   logger.info(`XP spent: +${cost}; total spent ${spentXP + cost}/${totalXP}`);
-  if (corruptionBonus !== 0) logger.info(`Corruption changed: ${currentCorruption} -> ${currentCorruption + corruptionBonus}`);
+  if (currentCorruption !== actor.system.corruption) logger.info(`Corruption changed: ${currentCorruption} -> ${actor.system.corruption}`);
   return creating ? actor : finishMutation(actor, core);
 }

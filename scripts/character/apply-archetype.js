@@ -3,6 +3,8 @@ import { getCoreArchetype, getCoreProfile, getCoreRaceKey, isCoreArchetypeAvaila
 import { getActorCoreSubrace, isArchetypeAllowedForSubrace } from "../data/core-subraces.js";
 import { startingCreditTypes } from "../data/starting-profile-fields.js";
 import { getMentalDisorder } from "../data/mental-disorders.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -15,8 +17,6 @@ const CHARACTERISTICS = [
   "willpower",
   "fellowship"
 ];
-const applying = new WeakSet();
-
 function normalize(value) {
   return String(value ?? "")
     .trim()
@@ -34,13 +34,7 @@ export async function applyArchetype(
     );
   }
 
-  if (applying.has(actor)) throw new Error("DoomBC | Дождитесь применения архетипа.");
-  applying.add(actor);
-  try {
-    return await selectArchetype(actor, archetype, characteristicBonuses);
-  } finally {
-    applying.delete(actor);
-  }
+  return withAdvancementUpdate(actor, () => selectArchetype(actor, archetype, characteristicBonuses));
 }
 
 async function selectArchetype(actor, archetype, chosenBonuses) {
@@ -138,7 +132,7 @@ async function selectArchetype(actor, archetype, chosenBonuses) {
   if (!Number.isSafeInteger(corruption) || corruption < 0) {
     throw new Error("DoomBC | Бонус Порчи архетипа должен быть целым неотрицательным числом.");
   }
-  if (corruption > 0) updateData["system.corruption"] = (actor.system.corruption ?? 0) + corruption;
+  Object.assign(updateData, startingResourceUpdate(actor, { corruptionChange: corruption }));
 
   if (randomStartingDisorder) {
     const roll = (await new Roll("1d100").evaluate()).total;

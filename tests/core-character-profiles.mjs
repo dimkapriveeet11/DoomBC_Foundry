@@ -6,7 +6,11 @@ import { setCharacteristicMethod } from "../scripts/character/set-characteristic
 import { setPointBuyValue } from "../scripts/character/set-point-buy-value.js";
 import { setStartingExperience } from "../scripts/character/set-starting-experience.js";
 import { generateCharacteristics } from "../scripts/character/generate-characteristics.js";
+import { selectGenerationSet } from "../scripts/character/select-generation-set.js";
+import { assignGenerationResult } from "../scripts/character/assign-generation-result.js";
+import { confirmGenerationAssignments } from "../scripts/character/confirm-generation-assignments.js";
 import { confirmPointBuy } from "../scripts/character/confirm-point-buy.js";
+import { getStartingResourceDetails } from "../scripts/character/starting-resources.js";
 import { applyCharacteristicShift } from "../scripts/character/apply-characteristic-shift.js";
 import { skipSubrace } from "../scripts/character/skip-subrace.js";
 import { selectAspiration } from "../scripts/character/select-aspiration.js";
@@ -2465,6 +2469,77 @@ await setAptitudes(afriel, aptitudeChoices);
 assert.equal(getCharacteristicAdvancementCost(afriel, "toughness", 5), 100);
 await setAptitudes(beastman, aptitudeChoices);
 assert.equal(getAdvancementCost(beastman, "skill", 0, "alwaysAllied", "commonLore", "War"), 300);
+const generatedMarine = character("Advanced marine");
+await setStartingExperience(generatedMarine, 6000);
+await applyRace(generatedMarine, "spaceMarine");
+assert.deepEqual([generatedMarine.system.infamy.value, generatedMarine.system.corruption], [29, 12]);
+await setCharacteristicMethod(generatedMarine, "generation");
+await generateCharacteristics(generatedMarine);
+await selectGenerationSet(generatedMarine, "A");
+for (const [slot, key] of Object.keys(generatedMarine.system.characteristics).entries()) {
+  await assignGenerationResult(generatedMarine, key, slot);
+}
+const generation = confirmGenerationAssignments(generatedMarine);
+await assert.rejects(confirmGenerationAssignments(generatedMarine), /Дождитесь/);
+await generation;
+assert.deepEqual([generatedMarine.system.infamy.value, generatedMarine.system.corruption], [33, 12]);
+
+const advancedHuman = character("Advanced human");
+await reachSubrace(advancedHuman, "human");
+await setStartingExperience(advancedHuman, 7499);
+assert.deepEqual([advancedHuman.system.infamy.value, advancedHuman.system.corruption], [21, 0]);
+await setStartingExperience(advancedHuman, 25000);
+assert.deepEqual([advancedHuman.system.infamy.value, advancedHuman.system.corruption], [60, 60]);
+await applySubrace(advancedHuman, "mutant", { ...mutantOptions, submutation: 4 });
+await applyArchetype(advancedHuman, "witch");
+await completeExampleAspirations(advancedHuman);
+assert.deepEqual([advancedHuman.system.infamy.value, advancedHuman.system.corruption], [60, 60]);
+const savedBase = getStartingResourceDetails(advancedHuman).base;
+assert.equal(savedBase.infamy, 26);
+assert.equal(savedBase.corruption, 16);
+await setStartingExperience(advancedHuman, 7500);
+assert.deepEqual([advancedHuman.system.infamy.value, advancedHuman.system.corruption], [36, savedBase.corruption + 12]);
+await setStartingExperience(advancedHuman, 7500);
+assert.deepEqual([advancedHuman.system.infamy.value, advancedHuman.system.corruption], [36, savedBase.corruption + 12]);
+
+const fastStart = character("Fast Learner at an XP boundary");
+await applyRace(fastStart, "ratling");
+await setStartingExperience(fastStart, 7000, { applyFastLearner: true });
+assert.equal(fastStart.system.experience.total, 8050);
+assert.deepEqual([fastStart.system.infamy.value, fastStart.system.corruption], [14, 0]);
+
+const advancedPariah = character("Advanced pariah");
+await reachSubrace(advancedPariah, "human");
+await setStartingExperience(advancedPariah, 18750);
+await applySubrace(advancedPariah, "pariah");
+await setStartingExperience(advancedPariah, 7500);
+assert.deepEqual([advancedPariah.system.infamy.value, advancedPariah.system.corruption], [31, 0]);
+assert.equal(advancedPariah.system.infamy.points, 0);
+
+const thresholds = [
+  [3000, 3750, 0, 0], [6000, 7500, 10, 12], [9000, 11250, 20, 24], [12000, 15000, 30, 36],
+  [15000, 18750, 40, 48], [20000, 25000, 50, 60], [25000, 31250, 60, 60], [30000, 37500, 60, 60]
+];
+let prior = null;
+for (const [marineXP, humanXP, infamy, corruption] of thresholds) {
+  for (const [index, [actor, xp]] of [[generatedMarine, marineXP], [advancedHuman, humanXP]].entries()) {
+    assert.deepEqual(getStartingResourceDetails(actor, { baseXP: xp }).tier, { threshold: xp, infamy, corruption });
+    assert.deepEqual(getStartingResourceDetails(actor, { baseXP: xp - 1 }).tier,
+      prior && { threshold: prior[index], infamy: prior[2], corruption: prior[3] });
+  }
+  prior = [marineXP, humanXP, infamy, corruption];
+}
+
+const legacyStart = character("Legacy XP total");
+legacyStart.system.experience.total = 25000;
+await applyRace(legacyStart, "human");
+assert.equal(legacyStart.system.infamy.value, 19);
+assert.equal(getStartingResourceDetails(legacyStart).tier, null);
+await legacyStart.update({ "system.creation.step": "complete", "system.creation.active": false,
+  "system.infamy.value": 79, "system.corruption": 63 });
+await setStartingExperience(legacyStart, 37500);
+assert.deepEqual([legacyStart.system.infamy.value, legacyStart.system.corruption], [79, 63]);
+
 delete globalThis.game;
 
 const patronageBefore = JSON.stringify(heir);

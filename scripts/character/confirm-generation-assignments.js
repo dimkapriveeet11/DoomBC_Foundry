@@ -1,4 +1,6 @@
 import { logger } from "../core/logger.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -25,6 +27,10 @@ export async function confirmGenerationAssignments(actor) {
     );
   }
 
+  return withAdvancementUpdate(actor, () => confirmAssignments(actor));
+}
+
+async function confirmAssignments(actor) {
   if (actor.system.creation.step !== "characteristics") {
     throw new Error(
       `DoomBC | Нельзя подтвердить характеристики на этапе "${actor.system.creation.step}".`
@@ -131,8 +137,7 @@ export async function confirmGenerationAssignments(actor) {
   const shiftCount =
     Number(race.system.characteristicShifts ?? 0);
 
-  updateData["system.infamy.value"] =
-    startingInfamy;
+  Object.assign(updateData, startingResourceUpdate(actor, { infamy: startingInfamy, corruption: race.system.corruption ?? 0 }));
 
   updateData[
     "system.creation.generation.confirmed"
@@ -173,7 +178,7 @@ export async function confirmGenerationAssignments(actor) {
   );
 
   logger.info(
-    `Starting Infamy: ${raceInfamy} + ${infamyRoll.total} = ${startingInfamy}`
+    `Starting Infamy: ${raceInfamy} + ${infamyRoll.total} before experience, final ${updateData["system.infamy.value"]}`
   );
 
   logger.info(

@@ -8,6 +8,7 @@ import { applyCharacteristicShift } from "./character/apply-characteristic-shift
 import { setPointBuyValue } from "./character/set-point-buy-value.js";
 import { confirmPointBuy } from "./character/confirm-point-buy.js";
 import { setStartingExperience } from "./character/set-starting-experience.js";
+import { getStartingResourceDetails } from "./character/starting-resources.js";
 import { applySubrace } from "./character/apply-subrace.js";
 import { skipSubrace } from "./character/skip-subrace.js";
 import { applyArchetype } from "./character/apply-archetype.js";
@@ -322,6 +323,7 @@ Hooks.once("init", () => {
       applyCharacteristicShift,
 
       setStartingExperience,
+      getStartingResourceDetails,
 
       applySubrace,
       skipSubrace,

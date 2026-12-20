@@ -3,6 +3,8 @@ import {
 } from "./set-point-buy-value.js";
 
 import { logger } from "../core/logger.js";
+import { withAdvancementUpdate } from "./advancement-update.js";
+import { startingResourceUpdate } from "./starting-resources.js";
 
 const CHARACTERISTICS = [
   "weaponSkill",
@@ -23,6 +25,10 @@ export async function confirmPointBuy(actor) {
     );
   }
 
+  return withAdvancementUpdate(actor, () => applyPointBuy(actor));
+}
+
+async function applyPointBuy(actor) {
   if (
     actor.system.creation.step !== "characteristics" ||
     actor.system.creation.method !== "pointBuy"
@@ -91,11 +97,7 @@ export async function confirmPointBuy(actor) {
   const shiftCount =
     Number(race.system.characteristicShifts ?? 0);
 
-  updateData["system.infamy.value"] =
-    startingInfamy;
-
-  updateData["system.corruption"] =
-    raceCorruption;
+  Object.assign(updateData, startingResourceUpdate(actor, { infamy: startingInfamy, corruption: raceCorruption }));
 
   updateData[
     "system.creation.pointBuy.spent"
@@ -142,7 +144,7 @@ export async function confirmPointBuy(actor) {
   );
 
   logger.info(
-    `Starting Infamy: ${raceInfamy} + 2 = ${startingInfamy}`
+    `Starting Infamy: ${raceInfamy} + 2 before experience, final ${updateData["system.infamy.value"]}`
   );
 
   return actor;
