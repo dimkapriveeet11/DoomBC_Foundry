@@ -15,6 +15,7 @@ import { getVeteranAdaptationChoices } from "./veteran-adaptation.js";
 const historyType = "eliteArchetype";
 const fixedPrice = "special";
 const fatedPrice = "fatedPath";
+const incompatibleRank = "DoomBC | У персонажа уже есть несовместимый ранг Механикума.";
 const normalize = value => String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase().replace(/ё/g, "е");
 
 function assertCharacter(actor) {
@@ -47,6 +48,12 @@ function getAcquisitions(actor) {
     if (purchase.type === historyType && purchase.key && !acquired.has(purchase.key)) acquired.set(purchase.key, purchase);
   }
   return acquired;
+}
+
+function getConflictingRanks(acquired, profile) {
+  if (!profile.exclusiveGroup) return [];
+  return Array.from(acquired.keys()).filter(key => key !== profile.key &&
+    getEliteArchetypeDefinition(key)?.exclusiveGroup === profile.exclusiveGroup);
 }
 
 export function listOwnedEliteArchetypes(actor) {
@@ -145,8 +152,7 @@ export function getEliteArchetypePurchaseDetails(actor, key) {
       required: profile.patronage, current: conflictingCult.patronage, met: false });
   }
   if (profile.exclusiveGroup) {
-    const conflicts = Array.from(acquired.keys()).filter(owned => owned !== key &&
-      getEliteArchetypeDefinition(owned)?.exclusiveGroup === profile.exclusiveGroup);
+    const conflicts = getConflictingRanks(acquired, profile);
     requirements.push({ type: "exclusiveGroup", key: profile.exclusiveGroup, label: "Совместимый ранг Механикума",
       required: [], current: conflicts, met: conflicts.length === 0 });
   }
@@ -214,6 +220,7 @@ export async function registerEliteArchetype(actor, key) {
     if (acquired.has(key)) throw new Error(`DoomBC | Элитный Архетип «${profile.name}» уже получен.`);
     const conflict = getConflictingCult(actor, profile);
     if (conflict) throw new Error(`DoomBC | Покровительство закреплено архетипом «${conflict.name}».`);
+    if (getConflictingRanks(acquired, profile).length) throw new Error(incompatibleRank);
     const { order, fatedPath } = getAcquisitionPosition(actor, profile, acquired);
     return saveAcquisition(actor, key, order, fatedPath, 0);
   });
@@ -235,10 +242,14 @@ export async function applyEliteArchetypeBenefits(actor, key, options = {}) {
   requireGM();
   return withAdvancementUpdate(actor, async () => {
     const profile = getProfile(key);
-    if (!getAcquisitions(actor).has(key)) throw new Error(`DoomBC | Элитный Архетип «${profile.name}» ещё не получен.`);
+    const acquired = getAcquisitions(actor);
+    if (!acquired.has(key)) throw new Error(`DoomBC | Элитный Архетип «${profile.name}» ещё не получен.`);
     if (!profile.benefits) throw new Error(`DoomBC | Выдача преимуществ «${profile.name}» пока не автоматизирована.`);
     const state = getEliteBenefitsState(actor, key);
     if (state === "applied") return actor;
+    if (!state && getConflictingRanks(acquired, profile).some(other => getEliteBenefitsState(actor, other))) {
+      throw new Error(incompatibleRank);
+    }
     if (options.alreadyApplied === true) {
       const selected = actor.flags?.doombc?.eliteArchetypeSelections?.[key];
       const { benefits } = profile;

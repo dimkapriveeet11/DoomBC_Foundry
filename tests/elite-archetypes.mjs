@@ -135,6 +135,15 @@ assert.equal(quote(rank, "techAssassin").requirements.every(check => check.met),
 await buy(rank, "techAssassin");
 rank.items.push(talent("hatred", "Imperium"), talent("hatred", "Astartes"), talent("hatred", "Navy"));
 await assert.rejects(buy(rank, "secutor"), /Совместимый ранг Механикума/);
+const assassinBeforeRegistration = JSON.stringify(rank);
+await assert.rejects(register(rank, "secutor"), /несовместимый ранг Механикума/);
+assert.equal(JSON.stringify(rank), assassinBeforeRegistration);
+rank.system.experience.purchases.push({
+  type: "eliteArchetype", key: "secutor", level: 2, advancementPatronage: "", relation: "special", cost: 0
+});
+const legacyConflictingRank = JSON.stringify(rank);
+await assert.rejects(applyBenefits(rank, "secutor"), /несовместимый ранг Механикума/);
+assert.equal(JSON.stringify(rank), legacyConflictingRank);
 rank.system.corruption = 30;
 await assert.rejects(buy(rank, "armourBearer"), /Без Лат Скитарии и Имплантов/);
 
