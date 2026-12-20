@@ -6,7 +6,7 @@ globalThis.game = { i18n: { localize: key => key } };
 const actor = { documentName: "Actor", items: [], system: { characteristics: { toughness: { base: 45 } } } };
 function item(name, equipment, slot) {
   const flags = { equipment, startingEquipmentSlot: slot };
-  const armor = { type: "armor", name, actor, isOwner: true,
+  const armor = { type: "armor", name, actor, isOwner: true, flags: { doombc: flags },
     getFlag(_scope, key) { return flags[key]; },
     async setFlag(_scope, key, value) { flags[key] = { ...flags[key], ...structuredClone(value) }; } };
   actor.items.push(armor);
@@ -69,4 +69,10 @@ assert.deepEqual(Object.values(warpforgedProfile.points), [12, 12, 12, 12, 12, 1
 assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 12);
 await assert.rejects(setArmorProfile(warpforged, { points, equipped: true, properties: ["hard"] }), /WarpforgedAP/);
 assert.deepEqual(await setArmorProfile(warpforged, warpforgedProfile), warpforgedProfile);
+const terminator = item("Imported Terminator Armour", {
+  terminatorArmour: true, equipped: true, armorPoints: { torso: 15 }, armorProperties: ["hard"]
+});
+assert.equal(getArmorProfile(terminator).equipped, false);
+assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 12);
+await assert.rejects(setArmorProfile(terminator, { points, equipped: true, properties: [] }), /CannotWear/);
 console.log("Armor profiles, layers, traits, Pen, precise locations, material properties and breach thresholds passed");

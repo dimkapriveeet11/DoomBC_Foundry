@@ -58,16 +58,19 @@ function isEquipped(item, kind) {
   return item.flags?.doombc?.equipment?.equipped === true && equipmentKind(item) === kind;
 }
 
+export function isTerminatorArmourBlocked(item, actor = item.actor) {
+  return Boolean(actor && equipmentKind(item) === "terminatorArmour" &&
+    (hasFleshmetalBody(actor) || hasBrokenChains(actor) ||
+      (!item.flags?.doombc?.equipment?.fused && hasWarpforgedArmour(actor))));
+}
+
 export function hasEquippedTerminatorArmour(actor) {
-  return actor.items?.some(item => isEquipped(item, "terminatorArmour")) ?? false;
+  return actor.items?.some(item => isEquipped(item, "terminatorArmour") && !isTerminatorArmourBlocked(item, actor)) ?? false;
 }
 
 export function getTerminatorCharacteristicBonus(actor, key) {
   const selected = actor.flags?.doombc?.eliteArchetypeSelections?.terminatorChampion?.characteristics;
-  if (!selected?.includes(key) || hasFleshmetalBody(actor) || hasBrokenChains(actor)) return 0;
-  const hasFusedArmour = hasWarpforgedArmour(actor);
-  return actor.items?.some(item => isEquipped(item, "terminatorArmour") &&
-    (!hasFusedArmour || item.flags.doombc.equipment.fused === true)) ? 5 : 0;
+  return selected?.includes(key) && hasEquippedTerminatorArmour(actor) ? 5 : 0;
 }
 
 export function getMoritatPackFlyerRating(actor) {
@@ -92,7 +95,7 @@ export async function setEliteEquipmentEquipped(actor, itemId, equipped = true) 
     }
   }
   if (!equipped && data?.fused) throw new Error("DoomBC | Сросшуюся экипировку нельзя снять.");
-  if (equipped && kind === "terminatorArmour" && !data?.fused && hasWarpforgedArmour(actor)) {
+  if (equipped && isTerminatorArmourBlocked(item, actor)) {
     throw new Error("DoomBC | Закалённые Варпом Латы нельзя снять.");
   }
   await actor.updateEmbeddedDocuments("Item", [{ _id: item.id, "flags.doombc.equipment.equipped": equipped }]);

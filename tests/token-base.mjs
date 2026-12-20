@@ -27,6 +27,12 @@ token.actor.items = [{ type: "armor", flags: { doombc: { equipment: { terminator
 assert.equal(getTokenBaseRadius(token), 1);
 token.actor.items[0].flags.doombc.equipment.equipped = true;
 assert.equal(getTokenBaseRadius(token), 1.5);
+token.actor.items.push({ type: "armor", flags: { doombc: { equipment: { fused: true, warpforged: true } } } });
+assert.equal(getTokenBaseRadius(token), 1);
+token.actor.items.pop();
+token.actor.items.push({ type: "trait", flags: { doombc: { traitKey: "fleshmetalBody" } } });
+assert.equal(getTokenBaseRadius(token), 1);
+token.actor.items.pop();
 token.flags = { baseRadius: 2.25 };
 assert.equal(getTokenBase(token).radius, 225);
 scene.grid = { size: 60, distance: 5, units: "ft" };

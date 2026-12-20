@@ -2,6 +2,7 @@ import { getCharacteristicValue } from "../character/talent-prerequisites.js";
 import { getSpaceMarineFlag } from "../character/space-marine.js";
 import { getRatedTrait, hasTrait } from "../character/traits.js";
 import { hasBrokenChains } from "../character/psy-rating.js";
+import { isTerminatorArmourBlocked } from "../character/elite-equipment.js";
 import { armorPresets, warpforgedArmorAP } from "../data/combat-armor-presets.js";
 import { getCoverArmor } from "./cover.js";
 import { damageTypes } from "./damage-profile.js";
@@ -22,7 +23,7 @@ export function getArmorProfile(item) {
   const locked = equipment.fused === true || equipment.naturalArmour === true;
   const equipped = locked || (equipment.equipped ?? (item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor"));
   const fixedAP = equipment.warpforged === true ? warpforgedArmorAP : null;
-  return { equipped: equipped === true, locked, natural: equipment.naturalArmour === true,
+  return { equipped: equipped === true && !isTerminatorArmourBlocked(item), locked, natural: equipment.naturalArmour === true,
     ...(fixedAP !== null && { fixedAP }),
     quality: equipment.quality ?? "common", properties: armorProperties.filter(property => properties.includes?.(property)),
     points: Object.fromEntries(hitLocations.map(location => {
@@ -41,6 +42,7 @@ export async function setArmorProfile(item, { points, equipped, properties } = {
   if (current.fixedAP !== undefined && hitLocations.some(location => points[location] !== current.fixedAP)) {
     fail("WarpforgedAP");
   }
+  if (equipped && isTerminatorArmourBlocked(item)) fail("CannotWear");
   if (equipped && !current.equipped && item.actor && (hasTrait(item.actor, "fleshmetalBody") ||
       (properties.includes("hard") && hasBrokenChains(item.actor)))) fail("CannotWear");
   if (equipped && properties.includes("hard") && Array.from(item.actor?.items ?? []).some(other => {
