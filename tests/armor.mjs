@@ -75,6 +75,17 @@ const terminator = item("Imported Terminator Armour", {
 assert.equal(getArmorProfile(terminator).equipped, false);
 assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 12);
 await assert.rejects(setArmorProfile(terminator, { points, equipped: true, properties: [] }), /CannotWear/);
+const softArmor = item("Flak Uniform", { equipped: true });
+const powerArmor = item("Power Armour Mk VI", { armorProperties: [] }, "powerArmor");
+const brokenChains = trait("brokenChains", 0);
+actor.items.push(brokenChains);
+assert.equal(getArmorProfile(spare).equipped, false);
+assert.equal(getArmorProfile(powerArmor).equipped, false);
+assert.equal(getArmorProfile(softArmor).equipped, true);
+assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 3);
+await assert.rejects(setArmorProfile(softArmor, { points, equipped: true, properties: ["hard"] }), /CannotWear/);
+await assert.rejects(setArmorProfile(powerArmor, { points, equipped: true, properties: [] }), /CannotWear/);
+actor.items.pop();
 const naturalArmor = item("Divine Plate", { naturalArmour: true, armorPoints: { torso: 10 } });
 actor.items.push(trait("fleshmetalBody", 0), trait("machine", 14));
 assert.equal(getArmorProfile(spare).equipped, false);

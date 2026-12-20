@@ -14,8 +14,12 @@ const slotOrder = ["head", "body", "arms", "legs"];
 const fail = key => { throw new Error(game.i18n.localize(`DOOMBC.Armor.${key}`)); };
 const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
 
-function cannotWearArmor(item, natural) {
-  return isTerminatorArmourBlocked(item) || Boolean(item.actor && !natural && hasFleshmetalBody(item.actor));
+function cannotWearArmor(item, natural, properties) {
+  if (isTerminatorArmourBlocked(item)) return true;
+  if (!item.actor || natural) return false;
+  if (hasFleshmetalBody(item.actor)) return true;
+  return hasBrokenChains(item.actor) &&
+    (properties.includes("hard") || item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor");
 }
 
 export function getArmorProfile(item) {
@@ -23,14 +27,15 @@ export function getArmorProfile(item) {
   const name = String(item.name ?? "").trim().toLowerCase().replace(/armor/g, "armour");
   const preset = Object.hasOwn(armorPresets, name) ? armorPresets[name] : null;
   const points = equipment.armorPoints ?? Object.fromEntries(slotOrder.map((slot, index) => [slot, preset?.[0][index] ?? 0]));
-  const properties = equipment.armorProperties ?? preset?.[1] ?? [];
+  const savedProperties = equipment.armorProperties ?? preset?.[1] ?? [];
+  const properties = armorProperties.filter(property => savedProperties.includes?.(property));
   const natural = equipment.naturalArmour === true;
   const locked = equipment.fused === true || natural;
   const equipped = locked || (equipment.equipped ?? (item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor"));
   const fixedAP = equipment.warpforged === true ? warpforgedArmorAP : null;
-  return { equipped: equipped === true && !cannotWearArmor(item, natural), locked, natural,
+  return { equipped: equipped === true && !cannotWearArmor(item, natural, properties), locked, natural,
     ...(fixedAP !== null && { fixedAP }),
-    quality: equipment.quality ?? "common", properties: armorProperties.filter(property => properties.includes?.(property)),
+    quality: equipment.quality ?? "common", properties,
     points: Object.fromEntries(hitLocations.map(location => {
       const value = fixedAP ?? points[location] ?? points[armorSlots[location]];
       return [location, nonnegative(value) ? value : 0];
@@ -47,8 +52,7 @@ export async function setArmorProfile(item, { points, equipped, properties } = {
   if (current.fixedAP !== undefined && hitLocations.some(location => points[location] !== current.fixedAP)) {
     fail("WarpforgedAP");
   }
-  if (equipped && (cannotWearArmor(item, current.natural) ||
-      (!current.equipped && item.actor && properties.includes("hard") && hasBrokenChains(item.actor)))) fail("CannotWear");
+  if (equipped && cannotWearArmor(item, current.natural, properties)) fail("CannotWear");
   if (equipped && properties.includes("hard") && Array.from(item.actor?.items ?? []).some(other => {
     if (other === item || other.type !== "armor") return false;
     const profile = getArmorProfile(other);
