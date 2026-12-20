@@ -89,6 +89,13 @@ assert.equal(actor.system.experience.spent, 27250);
 assert.deepEqual(owned(actor).map(({ key, order, cost }) => [key, order, cost]), [
   ["possessed", 1, 1500], ["warlock", 2, 3000], ["obliterator", 3, 22000]
 ]);
+const ownedPossessed = quote(actor, "possessed");
+assert.equal(ownedPossessed.owned, true);
+assert.equal(ownedPossessed.order, 1);
+assert.equal(ownedPossessed.multiplier, 1);
+assert.equal(ownedPossessed.cost, 1500);
+assert.equal(ownedPossessed.requiresFormation, false);
+assert.equal(ownedPossessed.availableAfter, ownedPossessed.availableBefore);
 assert.deepEqual(getRepricedExperience(actor, { patronage: "khorne", patronageStereotype: "vanguard" }),
   { spent: actor.system.experience.spent, purchases: actor.system.experience.purchases });
 await assert.rejects(buy(actor, "possessed"), /уже получен/);
@@ -105,11 +112,21 @@ assert.deepEqual(owned(numen).map(({ order, fatedPath }) => [order, fatedPath]),
 numen.items = numen.items.filter(item => item.flags?.doombc?.traitKey !== "fatedPath");
 numen.items.push(trait("fatedPath", "Чернокнижник"));
 assert.equal(quote(numen, "warlock").discount, 0);
+const ownedFatedPath = quote(numen, "obliterator");
+assert.equal(ownedFatedPath.fatedPath, true);
+assert.equal(ownedFatedPath.order, 0);
+assert.equal(ownedFatedPath.cost, 4500);
+assert.equal(ownedFatedPath.availableAfter, ownedFatedPath.availableBefore);
 
 const imported = character();
 await register(imported, "possessed");
 assert.equal(imported.system.experience.spent, 0);
 assert.equal(quote(imported, "monarch").cost, 6000);
+const ownedImported = quote(imported, "possessed");
+assert.equal(ownedImported.order, 1);
+assert.equal(ownedImported.cost, 0);
+assert.equal(ownedImported.requiresFormation, false);
+assert.equal(ownedImported.availableAfter, ownedImported.availableBefore);
 await assert.rejects(register(imported, "possessed"), /уже получен/);
 
 const rank = character();

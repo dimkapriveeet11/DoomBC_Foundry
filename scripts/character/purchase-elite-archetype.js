@@ -112,13 +112,16 @@ function checkEliteRequirement(actor, requirement) {
 }
 
 function getPricing(actor, profile, acquired) {
-  const { order, fatedPath } = getAcquisitionPosition(actor, profile, acquired);
+  const purchase = acquired.get(profile.key);
+  const { order, fatedPath } = purchase
+    ? { order: purchase.level, fatedPath: purchase.relation === fatedPrice }
+    : getAcquisitionPosition(actor, profile, acquired);
   const multiplier = fatedPath ? 1 : 2 ** (order - 1);
   const discount = fatedPath ? 1000 : 0;
   const { baseXP, requirement } = getRacePrice(actor, profile);
-  const cost = baseXP === null ? null : Math.max(0, baseXP * multiplier - discount);
+  const cost = purchase?.cost ?? (baseXP === null ? null : Math.max(0, baseXP * multiplier - discount));
   if (cost !== null && !Number.isSafeInteger(cost)) throw new Error("DoomBC | Стоимость Элитного Архетипа выходит за пределы XP.");
-  return { order, multiplier, discount, fatedPath, baseXP, cost, requirement };
+  return { order, multiplier, discount, fatedPath, baseXP, cost, owned: Boolean(purchase), requirement };
 }
 
 export function getEliteArchetypePurchaseDetails(actor, key) {
@@ -150,7 +153,7 @@ export function getEliteArchetypePurchaseDetails(actor, key) {
   requirements.push(...profile.requirements.map(entry => checkEliteRequirement(actor, entry)));
   const availableBefore = getAvailableExperience(actor);
   return {
-    key, name: profile.name, page: profile.page, ...pricing, requirements, owned: acquired.has(key),
+    key, name: profile.name, page: profile.page, ...pricing, requirements,
     benefits: profile.benefits ?? null, benefitsState: getEliteBenefitsState(actor, key),
     adaptationChoices: profile.benefits?.adaptation ? getVeteranAdaptationChoices(actor) : null,
     possessedDemons: profile.benefits?.possession ? listPossessedDemons() : null,
@@ -158,8 +161,9 @@ export function getEliteArchetypePurchaseDetails(actor, key) {
     mechadendriteChoices: getEliteMechadendriteChoices(profile),
     cyberneticChoices: getMasterpieceCyberneticsChoices(profile),
     corruptionRoll: actor.flags?.doombc?.eliteArchetypeCorruptionRolls?.[key] ?? null,
-    gmChecks: profile.gmChecks ?? [], requiresFormation: step === "complete" && !pricing.fatedPath,
-    availableBefore, availableAfter: pricing.cost === null ? null : availableBefore - pricing.cost
+    gmChecks: profile.gmChecks ?? [],
+    requiresFormation: step === "complete" && !pricing.owned && !pricing.fatedPath,
+    availableBefore, availableAfter: pricing.cost === null ? null : availableBefore - (pricing.owned ? 0 : pricing.cost)
   };
 }
 
