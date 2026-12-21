@@ -42,6 +42,12 @@ function getConflictingCult(actor, profile) {
   return lock && lock.patronage !== profile.patronage ? lock : null;
 }
 
+function requireCultElitePatronage(actor, profile) {
+  if (profile.locksPatronage && actor.system.patronage !== profile.patronage) {
+    throw new Error(`DoomBC | «${profile.name}» требует Покровительство ${profile.patronage}.`);
+  }
+}
+
 function getAcquisitions(actor) {
   const acquired = new Map();
   for (const purchase of actor.system.experience?.purchases ?? []) {
@@ -221,6 +227,7 @@ export async function registerEliteArchetype(actor, key) {
     const conflict = getConflictingCult(actor, profile);
     if (conflict) throw new Error(`DoomBC | Покровительство закреплено архетипом «${conflict.name}».`);
     if (getConflictingRanks(acquired, profile).length) throw new Error(incompatibleRank);
+    requireCultElitePatronage(actor, profile);
     const { order, fatedPath } = getAcquisitionPosition(actor, profile, acquired);
     return saveAcquisition(actor, key, order, fatedPath, 0);
   });
@@ -247,6 +254,7 @@ export async function applyEliteArchetypeBenefits(actor, key, options = {}) {
     if (!profile.benefits) throw new Error(`DoomBC | Выдача преимуществ «${profile.name}» пока не автоматизирована.`);
     const state = getEliteBenefitsState(actor, key);
     if (state === "applied") return actor;
+    requireCultElitePatronage(actor, profile);
     if (!state && getConflictingRanks(acquired, profile).some(other => getEliteBenefitsState(actor, other))) {
       throw new Error(incompatibleRank);
     }
@@ -271,9 +279,6 @@ export async function applyEliteArchetypeBenefits(actor, key, options = {}) {
       }
       await markEliteBenefitsApplied(actor, key, changes);
       return actor;
-    }
-    if (profile.locksPatronage && actor.system.patronage !== profile.patronage) {
-      throw new Error(`DoomBC | «${profile.name}» требует Покровительство ${profile.patronage}.`);
     }
     if (state !== "pending") await actor.update(await prepareEliteBenefitsUpdate(actor, profile, options));
     await finishEliteBenefits(actor, profile, options);

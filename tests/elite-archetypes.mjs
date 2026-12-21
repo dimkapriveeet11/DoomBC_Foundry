@@ -1290,6 +1290,24 @@ await assert.rejects(changePatronage(vitkis, "undivided"), /требует По�
 assert.equal(championRolls, 4);
 delete globalThis.Roll;
 
+const importedVitkis = mysticCharacter("undivided");
+await assert.rejects(register(importedVitkis, "vitkis"), /требует Покровительство khorne/);
+assert.deepEqual(owned(importedVitkis), []);
+await changePatronage(importedVitkis, "khorne", "berserker");
+const registeredVitkis = await register(importedVitkis, "vitkis");
+await applyBenefits(importedVitkis, "vitkis", { alreadyApplied: true });
+assert.equal(getEliteBenefitsState(importedVitkis, "vitkis"), "applied");
+assert.equal(importedVitkis.system.experience.spent, 0);
+
+const legacyVitkis = mysticCharacter("undivided");
+legacyVitkis.system.experience.purchases = [registeredVitkis];
+await assert.rejects(applyBenefits(legacyVitkis, "vitkis", { alreadyApplied: true }), /требует Покровительство khorne/);
+assert.equal(getEliteBenefitsState(legacyVitkis, "vitkis"), null);
+await changePatronage(legacyVitkis, "khorne", "berserker");
+await applyBenefits(legacyVitkis, "vitkis", { alreadyApplied: true });
+assert.equal(getEliteBenefitsState(legacyVitkis, "vitkis"), "applied");
+assert.equal(legacyVitkis.system.experience.spent, 0);
+
 const finalCorruptionRolls = [];
 globalThis.Roll = class {
   constructor(formula) {
