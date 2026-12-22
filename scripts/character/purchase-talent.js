@@ -53,18 +53,20 @@ function normalizeSpecialization(
   return String(specialization ?? "").trim().replace(/\s+/g, " ");
 }
 
+function getExoticGroupSpecialization(talentKey, specialization) {
+  if (!["litanyOfCleaning", "armourTraining"].includes(talentKey)) return null;
+  const exotic = /^exotic\s*\(([^()]*)\)$/i.exec(specialization);
+  const group = exotic?.[1].trim().replace(/\s+/g, " ");
+  return group && group !== "*" ? `Exotic (${group})` : null;
+}
+
 export function validateTalentSpecialization(
   definition,
   specialization,
   { grant = false } = {}
 ) {
-  if (["litanyOfCleaning", "armourTraining"].includes(definition.key)) {
-    const exotic = /^exotic\s*\(([^()]*)\)$/i.exec(specialization);
-    if (exotic) {
-      const group = exotic[1].trim().replace(/\s+/g, " ");
-      if (group && group !== "*") return `Exotic (${group})`;
-    }
-  }
+  const exotic = getExoticGroupSpecialization(definition.key, specialization);
+  if (exotic) return exotic;
   if (definition.customSpecialization) {
     const spec = specialization.replace(/\s+/g, " ").trim();
     if (!spec || spec === "*") {
@@ -165,7 +167,8 @@ function hasTalent(
     }
     if (singleSpecialization) return true;
 
-    const itemSpec = normalizeSpecialization(item.system.specialization).toLowerCase();
+    const storedSpec = normalizeSpecialization(item.system.specialization);
+    const itemSpec = (getExoticGroupSpecialization(talentKey, storedSpec) ?? storedSpec).toLowerCase();
 
     return itemSpec === spec || (talentKey === "heightenedSenses" && itemSpec === "all" && spec !== "");
   });

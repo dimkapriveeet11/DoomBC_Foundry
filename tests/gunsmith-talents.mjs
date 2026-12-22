@@ -68,4 +68,14 @@ await buy(actor, "litanyOfCleaning", "Exotic (Rad)");
 await buy(actor, "litanyOfCleaning", "Exotic (Arc)");
 await rejected(actor, ["litanyOfCleaning", " exotic( rad ) "], /уже приобретён/);
 assert.equal(actor.system.experience.purchases.at(-1).key, "litanyOfCleaning:Exotic (Arc)");
+const imported = fixture();
+imported.items.push(
+  { type: "skill", system: { key: "techUse", advance: 0 } },
+  { type: "talent", system: { key: "litanyOfCleaning", tier: 1, specialization: "exotic(  rAd )" } }
+);
+await rejected(imported, ["litanyOfCleaning", "Exotic (Rad)"], /уже приобретён/);
+const separateLitany = await buy(imported, "litanyOfCleaning", " Exotic( arc ) ");
+assert.equal(separateLitany.talent.system.specialization, "Exotic (arc)");
+assert.equal(imported.system.experience.purchases.length, 1);
+
 console.log("PASS: 19 gunsmith talents and Exotic Weapon Training, alternatives, specialization identity, XP and history.");
