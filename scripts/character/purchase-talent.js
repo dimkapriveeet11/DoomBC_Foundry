@@ -402,13 +402,22 @@ async function performTalentPurchase(
       ]
     );
 
-  await actor.update({
-    "system.experience.spent":
-      currentSpent + cost,
-
-    "system.experience.purchases":
-      purchases
-  });
+  if (!talent) throw new Error("DoomBC | Foundry не создал предмет Таланта.");
+  const purchaseIndex = purchases.length - 1;
+  const purchaseSaved = () => {
+    const saved = actor.system.experience.purchases?.[purchaseIndex];
+    return saved?.type === "talent" && saved.key === purchaseKey && saved.level === tier && saved.cost === cost;
+  };
+  try {
+    await actor.update({
+      "system.experience.spent": currentSpent + cost,
+      "system.experience.purchases": purchases
+    });
+    if (!purchaseSaved()) throw new Error("DoomBC | Foundry не сохранил покупку Таланта.");
+  } catch (error) {
+    if (!purchaseSaved()) await actor.deleteEmbeddedDocuments("Item", [talent.id]);
+    throw error;
+  }
 
   logger.info(
     `Talent purchased: ${displayName}, ${tier === 0 ? "Особое" : `Tier ${tier}`}, ${details.relation}, ${cost} XP -> ${actor.name}`

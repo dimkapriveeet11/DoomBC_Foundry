@@ -78,4 +78,30 @@ assert.equal(getTalentPurchaseDetails(buyer, "beyondHuman", { specialization: "I
 const undivided = fixture("undivided");
 assert.equal(getTalentPurchaseDetails(undivided, "beyondHuman", { specialization: "A" }).cost, 750);
 
-console.log("PASS: General talents, Beyond Human's nine specializations, characteristic thresholds, prices and history.");
+const retry = fixture();
+const create = retry.createEmbeddedDocuments.bind(retry);
+const update = retry.update.bind(retry);
+retry.createEmbeddedDocuments = async (type, sources) => {
+  const [created] = await create(type, sources);
+  created.id = "combat-sense";
+  return [created];
+};
+retry.deleteEmbeddedDocuments = async (type, ids) => {
+  assert.equal(type, "Item");
+  retry.items = retry.items.filter(item => !ids.includes(item.id));
+};
+retry.update = async () => { throw new Error("XP write failed"); };
+await rejected(retry, ["combatSense"], /XP write failed/);
+retry.update = async () => retry;
+await rejected(retry, ["combatSense"], /не сохранил покупку/);
+const createTalent = retry.createEmbeddedDocuments;
+retry.createEmbeddedDocuments = async () => [];
+await rejected(retry, ["combatSense"], /не создал предмет/);
+retry.createEmbeddedDocuments = createTalent;
+retry.update = update;
+assert.equal((await buy(retry, "combatSense")).cost, 250);
+assert.equal(retry.items.length, 1);
+assert.equal(retry.system.experience.purchases.length, 1);
+assert.equal(retry.system.experience.spent, 250);
+
+console.log("PASS: General talents, Beyond Human's nine specializations, prices, history and purchase recovery.");
