@@ -86,7 +86,16 @@ assert.equal(resolveHitProtection(actor, { location: "torso" }).worn, 3);
 await assert.rejects(setArmorProfile(softArmor, { points, equipped: true, properties: ["hard"] }), /CannotWear/);
 await assert.rejects(setArmorProfile(powerArmor, { points, equipped: true, properties: [] }), /CannotWear/);
 actor.items.pop();
-const naturalArmor = item("Divine Plate", { naturalArmour: true, armorPoints: { torso: 10 } });
+const naturalArmor = item("Divine Plate", {
+  divinePlate: true, naturalArmour: true, fused: true, armorPoints: { head: 1, body: 2, torso: 22 }
+});
+const divineProfile = getArmorProfile(naturalArmor);
+assert.equal(divineProfile.fixedPoints, true);
+assert.deepEqual(divineProfile.points, { head: 8, torso: 10, leftArm: 8, rightArm: 8, leftLeg: 8, rightLeg: 8 });
+assert.equal(resolveHitProtection(actor, { location: "torso" }).innate, 10);
+await assert.rejects(setArmorProfile(naturalArmor, { ...divineProfile, points: { ...divineProfile.points, torso: 22 } }), /DivinePlateAP/);
+await assert.rejects(setArmorProfile(naturalArmor, { ...divineProfile, equipped: false }), /Locked/);
+assert.deepEqual(await setArmorProfile(naturalArmor, divineProfile), divineProfile);
 actor.items.push(trait("fleshmetalBody", 0), trait("machine", 14));
 assert.equal(getArmorProfile(spare).equipped, false);
 assert.equal(getArmorProfile(warpforged).equipped, false);

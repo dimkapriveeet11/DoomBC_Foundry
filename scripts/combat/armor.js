@@ -4,6 +4,7 @@ import { getRatedTrait } from "../character/traits.js";
 import { hasBrokenChains } from "../character/psy-rating.js";
 import { hasFleshmetalBody, isTerminatorArmourBlocked } from "../character/elite-equipment.js";
 import { armorPresets, warpforgedArmorAP } from "../data/combat-armor-presets.js";
+import { coreArchetypeItems } from "../data/core-archetype-equipment.js";
 import { getCoverArmor } from "./cover.js";
 import { damageTypes } from "./damage-profile.js";
 import { hitLocations } from "./hit-locations.js";
@@ -26,15 +27,18 @@ export function getArmorProfile(item) {
   const equipment = item.getFlag("doombc", "equipment") ?? {};
   const name = String(item.name ?? "").trim().toLowerCase().replace(/armor/g, "armour");
   const preset = Object.hasOwn(armorPresets, name) ? armorPresets[name] : null;
-  const points = equipment.armorPoints ?? Object.fromEntries(slotOrder.map((slot, index) => [slot, preset?.[0][index] ?? 0]));
+  const divinePlate = equipment.divinePlate === true;
+  const armorPoints = divinePlate ? coreArchetypeItems.divinePlate.armorPoints : equipment.armorPoints;
+  const points = armorPoints ?? Object.fromEntries(slotOrder.map((slot, index) => [slot, preset?.[0][index] ?? 0]));
   const savedProperties = equipment.armorProperties ?? preset?.[1] ?? [];
   const properties = armorProperties.filter(property => savedProperties.includes?.(property));
-  const natural = equipment.naturalArmour === true;
+  const natural = divinePlate || equipment.naturalArmour === true;
   const locked = equipment.fused === true || natural;
   const equipped = locked || (equipment.equipped ?? (item.getFlag("doombc", "startingEquipmentSlot") === "powerArmor"));
-  const fixedAP = equipment.warpforged === true ? warpforgedArmorAP : null;
+  const fixedAP = !divinePlate && equipment.warpforged === true ? warpforgedArmorAP : null;
   return { equipped: equipped === true && !cannotWearArmor(item, natural, properties), locked, natural,
     ...(fixedAP !== null && { fixedAP }),
+    ...(divinePlate || fixedAP !== null ? { fixedPoints: true } : {}),
     quality: equipment.quality ?? "common", properties,
     points: Object.fromEntries(hitLocations.map(location => {
       const value = fixedAP ?? points[location] ?? points[armorSlots[location]];
@@ -49,8 +53,8 @@ export async function setArmorProfile(item, { points, equipped, properties } = {
       (properties.includes("hard") && properties.includes("soft"))) fail("InvalidProfile");
   const current = getArmorProfile(item);
   if (current.locked && current.equipped && !equipped) fail("Locked");
-  if (current.fixedAP !== undefined && hitLocations.some(location => points[location] !== current.fixedAP)) {
-    fail("WarpforgedAP");
+  if (current.fixedPoints && hitLocations.some(location => points[location] !== current.points[location])) {
+    fail(current.fixedAP === undefined ? "DivinePlateAP" : "WarpforgedAP");
   }
   if (equipped && cannotWearArmor(item, current.natural, properties)) fail("CannotWear");
   if (equipped && properties.includes("hard") && Array.from(item.actor?.items ?? []).some(other => {

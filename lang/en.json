@@ -295,6 +295,7 @@
   "DOOMBC.Armor.InvalidProfile": "Enter AP and valid armor properties.",
   "DOOMBC.Armor.Locked": "This armor cannot be removed.",
   "DOOMBC.Armor.WarpforgedAP": "Warpforged Plate has a fixed base AP of 12.",
+  "DOOMBC.Armor.DivinePlateAP": "Divine Plate has fixed base AP for each location.",
   "DOOMBC.Armor.CannotWear": "The actor cannot wear this armor.",
   "DOOMBC.Armor.HardOverlap": "Two pieces of hard armor cannot cover the same location.",
   "DOOMBC.Armor.InvalidHit": "Check the hit location, Pen and entered damage.",
