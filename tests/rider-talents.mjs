@@ -62,4 +62,11 @@ for (const [tier, god, cost, keys] of groups) {
     await rejected(actor, [key], /уже приобретён/);
   }
 }
-console.log("PASS: 11 Rider talents, mounted and bike skill alternatives, Engineer specialization, costs and duplicates.");
+const imported = fixture("khorne");
+imported.items.push(skill("operateSurface", 0), skill("operateSurface", 20), skill("trade", 0, "Engineer"));
+const importedRoadkill = check(imported, "roadkill");
+assert.equal(importedRoadkill.met, true);
+assert.equal(importedRoadkill.requirements.find(({ key }) => key === "operateSurface").current, 20);
+assert.equal((await buy(imported, "roadkill")).cost, 400);
+
+console.log("PASS: 11 Rider talents, skill alternatives and imported ranks, Engineer specialization, costs and duplicates.");

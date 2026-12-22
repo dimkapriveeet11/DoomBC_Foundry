@@ -72,6 +72,7 @@ export function findSkill(
       .trim()
       .toLowerCase();
 
+  const anySpecialization = wanted === "*";
   let best = null;
   for (const item of actor.items) {
     if (item.type !== "skill") {
@@ -92,16 +93,12 @@ export function findSkill(
         .trim()
         .toLowerCase();
 
-    if (wanted === current && wanted !== "*") {
-      return item;
-    }
+    const advance = item.system.advance;
+    const matches = anySpecialization ? current && current !== "*" && Number.isFinite(advance) : current === wanted;
+    if (!matches) continue;
 
-    if (
-      wanted === "*" &&
-      current && current !== "*" &&
-      Number.isFinite(item.system.advance) &&
-      (!best || item.system.advance > best.system.advance)
-    ) {
+    const bestAdvance = best?.system.advance;
+    if (!best || (Number.isFinite(advance) && (!Number.isFinite(bestAdvance) || advance > bestAdvance))) {
       best = item;
     }
   }
