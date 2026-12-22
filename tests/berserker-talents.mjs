@@ -101,4 +101,11 @@ for (const [patronage, relation] of [["tzeentch", "neutral"], ["khorne", "allied
     [["hatred:Bloodletters", 1, cost], ["hatred:Daemons", 2, prices[relation][1]]]);
   assert.equal(a.system.experience.total, a.system.experience.spent);
 }
-console.log("PASS: 18 Berserker talents, five patronages, dependencies, characteristic/Infamy thresholds, broad and narrow Hatred.");
+const imported = fixture("khorne");
+imported.items.push({ type: "talent", system: { key: "hatred", tier: 1, specialization: "Orks   of the Red Moon" } });
+assert.equal(checkTalentPrerequisites(imported, "focusedWrath").met, true);
+await rejected(imported, ["hatred", "orks of the red moon", narrow], /уже приобретён/);
+await rejected(imported, ["hatred", " Orks of the   Red Moon "], /уже приобретён/);
+assert.equal((await purchaseTalent(imported, "hatred", "Daemons")).cost, 300);
+
+console.log("PASS: 18 Berserker talents, five patronages, prerequisites, Hatred tiers and imported duplicate protection.");

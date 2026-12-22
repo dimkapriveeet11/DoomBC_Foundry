@@ -50,9 +50,7 @@ function validateActor(actor) {
 function normalizeSpecialization(
   specialization
 ) {
-  return String(
-    specialization ?? ""
-  ).trim();
+  return String(specialization ?? "").trim().replace(/\s+/g, " ");
 }
 
 export function validateTalentSpecialization(
@@ -167,12 +165,7 @@ function hasTalent(
     }
     if (singleSpecialization) return true;
 
-    const itemSpec =
-      String(
-        item.system.specialization ?? ""
-      )
-        .trim()
-        .toLowerCase();
+    const itemSpec = normalizeSpecialization(item.system.specialization).toLowerCase();
 
     return itemSpec === spec || (talentKey === "heightenedSenses" && itemSpec === "all" && spec !== "");
   });
